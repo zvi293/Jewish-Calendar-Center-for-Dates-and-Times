@@ -2749,7 +2749,8 @@
     input.addEventListener("search", function () { if (!input.value) { panel.innerHTML = ""; panel.style.display = "none"; } });
     // נגיעה מחוץ לתיבה ולפאנל — הפאנל נסגר; חזרה לתיבה עם טקסט — נפתח שוב (census א49א)
     document.addEventListener("pointerdown", function (e) {
-      if (panel.style.display === "none" || e.target === input || panel.contains(e.target)) return;
+      // גם הזכוכית המגדלת שבתיבה היא "בתוך התיבה" — לחיצה עליה סוגרת רק את המקלדת, ההצעות נשארות
+      if (panel.style.display === "none" || e.target === input || panel.contains(e.target) || (input.parentElement && input.parentElement.contains(e.target))) return;
       panel.style.display = "none";
     }, { passive: true });
     input.addEventListener("focus", function () { if (input.value && !panel.innerHTML) search(input.value); else if (input.value && panel.innerHTML) panel.style.display = "block"; });

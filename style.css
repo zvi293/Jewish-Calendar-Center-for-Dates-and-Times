@@ -603,8 +603,9 @@
         color: #1e3a8a;
       }
       /* כוונת שמע ישראל (script.js → _shemaKavanaHtml) — לפני כל קריאת שמע */
-      .prayer-supplement.shema-kav { text-align: center; padding: 0.6rem 0.8rem 0.55rem; }
-      .shema-kav .shk-h { font-weight: 800; font-size: 1.1em; color: #1e3a8a; margin-bottom: 0.3rem; }
+      .shema-kav { text-align: center; }
+      .shema-kav .shk-pre { margin-bottom: 0.5rem; }
+      .shema-kav .shk-pre small { font-size: 1em; }
       .shema-kav .shk-r { margin: 0.12rem 0; }
       .shema-kav .shk-k { color: #1e3a8a; font-weight: 800; white-space: nowrap; }
       .shema-kav .shk-n { font-size: 0.86em; opacity: 0.8; }
@@ -612,12 +613,8 @@
       .prayer-richtext .shema-lbl { color: #1d4ed8; font-size: 0.7em; font-weight: 700; }
       .prayer-richtext .shema-baruch { font-size: 0.62em; }
       .prayer-richtext .shema-baruch .shema-lbl { font-size: 1em; }
-      .shema-kav .shk-p { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed rgba(37,99,235,0.22); }
-      .shema-kav .shk-name {
-        display: inline-block; white-space: nowrap; font-weight: 700;
-        padding: 0 0.4em; margin: 0.12rem 0.1em; border-radius: 0.4em;
-        border: 1px solid rgba(37,99,235,0.32); background: rgba(59,130,246,0.07);
-      }
+      .shema-kav .shk-p { margin-top: 0.45rem; }
+      .shema-kav .shk-name { white-space: nowrap; font-weight: 800; margin: 0 0.15em; }
       .shema-kav .shk-src { margin-top: 0.45rem; font-size: 0.86em; opacity: 0.75; }
       /* ספר מפרש בספרייה (script.js → renderParagraphs, cmBook — רבינו בחיי): לכל פסוק — הפסוק המלא
          בתיבה עדינה ומתחתיו הדיבורים; הכול ממורכז (מצב הלימוד) */
@@ -654,8 +651,7 @@
       .sn-vbm-row { text-align: center; margin: 0 0 0.4rem; }
       /* כוונות האר"י במוסף ראש חודש (script.js → _rcMusafKavanaHtml) — רשת 12 חודשים, החודש הנוכחי בזהב */
       .prayer-supplement.rc-kav { text-align: center; padding: 0.6rem 0.7rem 0.55rem; }
-      .rc-kav .rck-h { font-weight: 800; font-size: 1.1em; color: #1e3a8a; }
-      .rc-kav .rck-sub { font-size: 0.9em; opacity: 0.85; margin: 0.15rem 0 0.5rem; }
+      .rc-kav .rck-sub { font-size: 1em; font-weight: 700; color: #1e3a8a; margin: 0 0 0.5rem; }
       .rc-kav .rck-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; direction: rtl; }
       @media (min-width: 640px) { .rc-kav .rck-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
       .rc-kav .rck-c {
@@ -787,18 +783,6 @@
         color: #1e293b;
         padding: 0.5rem 0 1rem;
       }
-      .kad-intro,
-      .kad-src {
-        background: #f1f5f9;
-        border-right: 3px solid #475569;
-        border-radius: 0.6rem;
-        padding: 0.85rem 1rem;
-        margin: 0 0 1.4rem;
-        font-size: 0.8em;
-        line-height: 1.95;
-        color: #334155;
-      }
-      .kad-src { margin: 1.8rem 0 0; font-size: 0.74em; }
       /* כותרת כל קדיש — כמו כותרות הסעיפים בתפילות (גופן ספר, כחול, קו זהב מתחת; 25/10/2026) */
       .kad-h {
         text-align: center;
@@ -818,23 +802,7 @@
         border-radius: 999px;
         background: linear-gradient(90deg, transparent, rgba(180, 130, 40, 0.65), transparent);
       }
-      .kad-when {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 0.6rem;
-        padding: 0.55rem 0.8rem;
-        margin: 0 0 1rem;
-        font-size: 0.66em;
-        line-height: 1.85;
-        color: #475569;
-      }
       .kad-p { margin: 0 0 1.1rem; line-height: 2.3; }
-      .kad-step {
-        margin: 0.3rem 0 0.7rem;
-        font-size: 0.74em;
-        color: #64748b;
-        font-style: italic;
-      }
 
       /* ── תוספות לפי סוג הסעודה בברכת המזון (10/2026) ──────────────────────
          ברכת בעל הבית / האורח, סעודת חתן וכלה וסעודת מילה אינן נאמרות בכל סעודה
@@ -937,6 +905,29 @@
       @media (prefers-reduced-motion: reduce) {
         .pr-occ-body, .pr-occ-ico { transition: none; }
       }
+      /* כרטיס מקופל שהתוכן שלו הוא נוסח (פתיחת אליהו במנחה, ברכת הגומל, קריאת התורה) — בגודל ובצבע של התפילה */
+      .prayer-supplement.pr-occ.pr-occ-full .pr-occ-in { font-size: var(--pr-base); color: #1e293b; text-align: center; }
+      .prayer-supplement.pr-occ.pr-occ-full .pr-occ-in p { color: inherit !important; line-height: inherit !important; }
+      .pr-torah-msg { font-size: 0.62em; opacity: 0.8; }
+      .prayer-supplement.pr-occ.pr-occ-full .pr-occ-in p.pr-torah-title { font-size: 0.62em; font-weight: 800; color: #1e40af !important; }
+      .pr-torah-al { font-size: 0.62em; font-weight: 800; color: #1e40af; }
+      /* הסברים והוראות בתפילה (לא הנוסח עצמו) — קטן וכחול, בלי תיבה (11/2026; script.js → applyPrayerLook) */
+      .prayer-richtext .pr-note { display: block; color: #1e40af; font-size: 0.6em; line-height: 1.65; margin: 0.5rem 0; }
+      .prayer-richtext .pr-note p,
+      .prayer-richtext .pr-note li { color: #1e40af !important; line-height: 1.65 !important; }
+      .prayer-richtext .pr-note small { font-size: 1em; }
+      /* הסבר שיושב בתוך תיבה כחולה — בגודל של התיבה, לא מוקטן פעמיים */
+      .prayer-richtext .prayer-supplement .pr-note { font-size: 1em; margin: 0.3rem 0; }
+      /* inline-block: להסבר ארוך שיושב בתוך פסקת נוסח יש רווח שורות משלו (בלי זה השורות הקטנות מרווחות כמו הנוסח) */
+      .prayer-richtext small.pr-note-in { display: inline-block; max-width: 100%; color: #1e40af; font-size: 0.6em; line-height: 1.65; }
+      .prayer-richtext small.pr-note-in small { font-size: 1em; }
+      /* קדיש — קטן מעט ובצבע משלו; י"ג מידות — צבע קבוע */
+      .prayer-richtext .pr-kad,
+      .prayer-richtext .pr-kad b { color: #15803d; }
+      .prayer-richtext .pr-kad { font-size: 0.78em; }
+      .prayer-richtext .pr-kad small { font-size: 1em; }
+      .prayer-richtext .pr-13,
+      .prayer-richtext .pr-13 b { color: #b45309; }
 
       /* כוונות בתוך נוסח התפילה (פותח את ידך בברכת המזון ובאשרי, אנא בכח, י"ג מדות) —
          10/2026: צבע משלהן, נפרד גם מהטקסט (שחור) וגם מהתוספות העונתיות (pr-add, בורדו):
@@ -7166,6 +7157,87 @@ html.dark .lux-pl-unit { color: #f2d98a; }
 html.dark #lux-plan-reader { background: #0f172a; }
 #lux-plan-reader .lux-sel-area { overscroll-behavior: contain; }
 
+/* ── סדר לימוד אישי — סימניות ומיקום אחרון בקורא (11/2026; lux.js "סימניות ומיקום אחרון") ──
+   כפתור "🔖 סמן / 🔖 מסומן" מעל כל פסקה הוא אותו רכיב כמו בספרייה (.sn-vbm / .sn-vbm-row, למעלה) —
+   כאן רק ההתאמות לקורא הזה: שורה נמוכה (אזור הקריאה ב-line-height 2 ובגופן של עד 50px), וכיתוב
+   "סמן" כהה מספיק על רקע הקורא (4.5:1). */
+.lux-pm-row { margin: 0 auto 0.35rem; font-family: Assistant, sans-serif; font-size: 0.68rem; line-height: 1.3; }
+.lux-pm-btn { color: #64748b; }
+html.dark .lux-pm-btn { color: #94a3b8; }
+.lux-pm-btn.on { color: #92400e; }
+html.dark .lux-pm-btn.on { color: #fbbf24; }
+.lux-pl-unit + .lux-pm-row { margin: -0.35rem auto 0.9rem; }
+/* הפסקה שאליה קפצו מ"מעבר למיקום" — הבהוב חד-פעמי */
+.lux-pm-flash { border-radius: 0.5rem; animation: lux-pm-flash 1.6s ease-out 1; }
+@keyframes lux-pm-flash {
+  0%, 30% { background-color: rgba(251, 191, 36, 0.38); }
+  100% { background-color: rgba(251, 191, 36, 0); }
+}
+/* 📌 בסרגל התחתון — אותו נעץ זהוב כמו הכפתור הצף של הספרייה; ירוק לרגע כשנשמר, אדום כשהוסר */
+.lux-pl-lp {
+  border-color: rgba(245, 158, 11, 0.6);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #1e293b;
+  font-size: 1.05rem;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.lux-pl-lp.lux-pl-lp-ok { background: linear-gradient(135deg, #10b981, #22c55e); border-color: rgba(16, 185, 129, 0.7); }
+.lux-pl-lp.lux-pl-lp-off { background: linear-gradient(135deg, #ef4444, #f43f5e); border-color: rgba(239, 68, 68, 0.7); }
+html.dark .lux-pl-lp { border-color: rgba(251, 191, 36, 0.75); box-shadow: none; }
+/* שורת "מיקום אחרון" מעל הסרגל — רק כשהמיקום השמור נמצא במנה שעל המסך; מחוץ לאזור הגלילה, כך שהופעתה
+   לא מזיזה את שורת הקריאה. תמיד שורה אחת: שם הסעיף מתקצר ב-…, מספר הפסקה וכפתור "מעבר" נשארים */
+.lux-pl-lpbar {
+  display: none;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-top: 1px solid rgba(201, 153, 58, 0.4);
+  background: #fdf6e3;
+  color: #7a5c1a;
+  font-family: Assistant, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  direction: rtl;
+}
+.lux-pl-lpbar.show { display: flex; }
+.lux-pl-lpbar > span { flex: 0 0 auto; white-space: nowrap; }
+.lux-pl-lpbar > .lux-pl-lpbar-s { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.lux-pl-lpbar-n { font-weight: 900; color: #92400e; }
+.lux-pl-lpbar-n:empty, .lux-pl-lpbar-s:empty { display: none; }
+.lux-pl-lpbar-go {
+  padding: 0.12rem 0.7rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e0b74f, #c9993a);
+  color: #211603;
+  font-weight: 900;
+  white-space: nowrap;
+}
+html.dark .lux-pl-lpbar { background: #16203a; color: #f2d98a; border-top-color: rgba(224, 183, 79, 0.3); }
+html.dark .lux-pl-lpbar-n { color: #fbbf24; }
+/* צר (גם טלפון רחב עם כיתוב גדול): בלי המילים "מיקום אחרון" — נשאר הנעץ, המקום והכפתור */
+html.lux-ew-340 .lux-pl-lpbar { padding: 0.35rem 0.5rem; gap: 0.35rem; }
+html.lux-ew-340 .lux-pl-lpbar-t > span { display: none; }
+/* צר מאוד (טלפון 320–360px עם "ענק מאוד"): ששת כפתורי הסרגל נשארים בשורה אחת — רווחים קטנים ובלי הקו
+   המפריד; בלי זה ה-📌 ירד לשורה משלו והסרגל גבה ב-50px. !important — גובר על .lux-font-bar (למעלה) */
+html.lux-ew-300 #lux-plan-reader .lux-sel-foot { column-gap: 0.2rem !important; padding-left: 0.3rem !important; padding-right: 0.3rem !important; }
+html.lux-ew-300 #lux-plan-reader .lux-sel-foot-sep { display: none; }
+/* מסך נמוך (320×456): שורה דקה יותר, שלא תדחוף את כפתור "למדתי" מתחת לקצה המסך */
+@media (max-height: 520px) {
+  .lux-pl-lpbar { padding-top: 0.1rem; padding-bottom: 0.1rem; line-height: 1.2; }
+  .lux-pl-lpbar-go { padding-top: 0; padding-bottom: 0; }
+}
+
 
 /* ═══════════════════════════════════════════════════════
    ✦ הקפאת רקע בזמן פופאפ פתוח (html.lux-modal-open)
@@ -7458,6 +7530,15 @@ html.dark .cnp-foot { color: #64748b; }
     animation: none;
   }
   .cnp-card::before { display: none; }
+  /* אחרי פוקוס על הסינון (script.js → cnp-kb): החלונית בראש האזור הנראה, בגובה שנשאר מעל המקלדת */
+  #chapter-nav-popup.cnp-kb { align-items: flex-start; padding-top: var(--cnp-vvt, 0px); }
+  #chapter-nav-popup.cnp-kb .cnp-card {
+    max-height: calc(var(--cnp-vvh, 82vh) - 6px);
+    height: calc(var(--cnp-vvh, 82vh) - 6px);
+    border-radius: 0 0 1.5rem 1.5rem;
+    border-top: none;
+  }
+  #chapter-nav-popup.cnp-kb .cnp-handle { display: none; }
   .cnp-handle {
     display: block;
     width: 40px; height: 4px;
@@ -9726,13 +9807,21 @@ html.dark .prayer-supplement li {
 }
 html.dark .prayer-supplement strong { color: #dbeafe; }
 html.dark .prayer-richtext .shema-lbl { color: #93c5fd; }
-html.dark .shema-kav .shk-h,
 html.dark .shema-kav .shk-k { color: #dbeafe; }
-html.dark .shema-kav .shk-p { border-top-color: rgba(147,197,253,0.28); }
-html.dark .shema-kav .shk-name { border-color: rgba(147,197,253,0.45); background: rgba(59,130,246,0.18); }
 html.dark .sn-cmb-pasuk { background: rgba(74, 222, 128, 0.08); }
-html.dark .rc-kav .rck-h,
-html.dark .rc-kav .rck-n { color: #dbeafe; }
+html.dark .rc-kav .rck-n,
+html.dark .rc-kav .rck-sub { color: #dbeafe; }
+html.dark .prayer-supplement.pr-occ.pr-occ-full .pr-occ-in { color: #e2e8f0; }
+html.dark .prayer-richtext .pr-note,
+html.dark .prayer-richtext small.pr-note-in,
+html.dark .pr-torah-al { color: #93c5fd; }
+html.dark .prayer-richtext .pr-note p,
+html.dark .prayer-richtext .pr-note li,
+html.dark .prayer-supplement.pr-occ.pr-occ-full .pr-occ-in p.pr-torah-title { color: #93c5fd !important; }
+html.dark .prayer-richtext .pr-kad,
+html.dark .prayer-richtext .pr-kad b { color: #86efac; }
+html.dark .prayer-richtext .pr-13,
+html.dark .prayer-richtext .pr-13 b { color: #fcd34d; }
 html.dark .rc-kav .rck-c { background: rgba(255, 255, 255, 0.04); border-color: rgba(147, 197, 253, 0.28); }
 html.dark .rc-kav .rck-on { border-color: #e8c15a; background: rgba(232, 193, 90, 0.14); }
 html.dark .rc-kav .rck-on .rck-m { color: #f2d98a; }
@@ -9761,11 +9850,7 @@ html.dark #sefaria-modal-content .pr-kav.pr-kav-pa,
 html.dark #psalm-text-area .pr-kav.pr-kav-pa,
 html.dark .pr-kav.pr-kav-pa .pr-kav-w { color: #fda4af; }
 html.dark .kad-wrap { color: #e2e8f0; }
-html.dark .kad-intro,
-html.dark .kad-src { background: rgba(148, 163, 184, 0.1); border-right-color: #94a3b8; color: #cbd5e1; }
 html.dark .kad-h { color: #93c5fd; }
-html.dark .kad-when { background: rgba(148, 163, 184, 0.08); border-color: rgba(148, 163, 184, 0.25); color: #cbd5e1; }
-html.dark .kad-step { color: #94a3b8; }
 html.dark .pr-occ-tog {
   background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(37, 99, 235, 0.08));
   border-color: rgba(147, 197, 253, 0.35);

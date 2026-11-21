@@ -2720,7 +2720,26 @@
           if (o && o.run) o.run();
         });
       });
+      // (11/2026, בקשת המשתמש) בטלפון המקלדת הסתירה את ההצעות: גוללים מעט — רק כמה שצריך כדי שייראו מעל המקלדת,
+      // ולא יותר ממה שמשאיר את התיבה עצמה מתחת לסרגל העליון
+      try {
+        var vv = window.visualViewport;
+        if (vv && document.activeElement === input) {
+          var pr = panel.getBoundingClientRect(), ir = input.getBoundingClientRect();
+          var tb = document.getElementById("lux-topbar");
+          var need = pr.bottom - (vv.offsetTop + vv.height - 10);
+          var room = ir.top - ((tb ? tb.getBoundingClientRect().bottom : 0) + 10);
+          var dy = Math.min(need, room);
+          if (dy > 4) window.scrollBy({ top: dy, behavior: "smooth" });
+        }
+      } catch (e) {}
     }
+    // מקש החיפוש במקלדת והזכוכית המגדלת שבתיבה — סוגרים את המקלדת, ההצעות נשארות
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); input.blur(); } });
+    try {
+      var mag = input.parentElement && input.parentElement.querySelector("svg");
+      if (mag) { mag.style.pointerEvents = "auto"; mag.style.cursor = "pointer"; mag.addEventListener("click", function () { input.blur(); }); }
+    } catch (e) {}
     var deb = null;
     input.addEventListener("input", function () {
       clearTimeout(deb);
@@ -2745,7 +2764,9 @@
       { k: "sofZmanTfilla", l: 'סוף זמן תפילה (גר"א)' }, // census א29
       { k: "sunset", l: "שקיעת החמה" }
     ];
+    var critNext = 0; // כמה מילישניות עד שמספר הדקות המוצג מתחלף (0 = אין גלולה)
     function check() {
+      critNext = 0;
       var z = window._lastZData;
       if (!z || !z.times) return;
       var now = Date.now();
@@ -2766,6 +2787,7 @@
       var dKey = "lux_crit_" + show.k + "_" + luxTodayIso();
       try { if (sessionStorage.getItem(dKey)) return; } catch (e) {}
       var mins = Math.ceil((show.ms - now) / 60000);
+      critNext = ((show.ms - now) % 60000) + 250;
       if (!el) {
         el = document.createElement("div");
         el.id = "lux-crit-pill";
@@ -2786,8 +2808,18 @@
       // כתיבה רק בשינוי — כתיבה זהה כל דקה מעירה observers ומייצרת עבודה מיותרת
       if (critEl && critEl.textContent !== critTxt) critEl.textContent = critTxt;
     }
-    setInterval(check, 60000);
-    setTimeout(check, 6000);
+    // (11/2026, בקשת המשתמש) הדקות מתעדכנות ברגע שהן מתחלפות: הבדיקה הבאה מתוזמנת לגבול הדקה של הזמן המוצג,
+    // ולא כל 60 שנ' משעת הטעינה (אז "בעוד 2 דק'" נשאר עד דקה אחרי שכבר התחלף). טיימרים מושהים כשהלשונית או
+    // האפליקציה ברקע — לכן בודקים מיד גם בחזרה אליה.
+    var critTimer = null;
+    function critLoop() {
+      clearTimeout(critTimer);
+      try { check(); } catch (e) {}
+      critTimer = setTimeout(critLoop, critNext > 0 ? Math.min(critNext, 60000) : 60000);
+    }
+    setTimeout(critLoop, 6000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) critLoop(); });
+    window.addEventListener("pageshow", critLoop);
   });
 
   /* ── 27. באנר יום מיוחד (ראש חודש / צום / חג) ──────────────────── */
@@ -4043,8 +4075,8 @@
       area.innerHTML = paras.map(function (p) {
         return '<p class="lux-sel-para">' + p + "</p>";
       }).join("") +
-      // קרדיט בתחתית — אחרי סיום הקריאה
-      '<div class="lux-sel-credit">✦<br>המקור: ספריית Sefaria.org (רישיון פתוח)<br>תזכו למצוות 🙏</div>';
+      // שורת סיום — אחרי סיום הקריאה (בלי קרדיט; הקרדיטים בדף הקרדיטים בלבד)
+      '<div class="lux-sel-credit">✦<br>תזכו למצוות 🙏</div>';
       area.scrollTop = 0;
     }
 
@@ -5987,8 +6019,7 @@
             area.innerHTML = '<p style="text-align:center;color:#b45309;padding:2rem;">לא הצלחנו לטעון את הטקסט כעת.</p>';
             return;
           }
-          area.innerHTML = paras.map(function (p) { return '<p class="lux-sel-para">' + p + "</p>"; }).join("") +
-            '<div class="lux-sel-credit">✦<br>המקור: ספריית Sefaria.org (רישיון פתוח)</div>';
+          area.innerHTML = paras.map(function (p) { return '<p class="lux-sel-para">' + p + "</p>"; }).join("");
           area.scrollTop = 0;
         };
         // תניא — מביאים את השיעור היומי המלא, לא רק את סעיף הפתיחה
@@ -6333,6 +6364,7 @@
         });
         add.push(listBook("shaarei-teshuva", "שערי תשובה", "🕯️", 2, "אות", "אותיות", st));
         add.push(listBook("derech-hashem", "דרך ה׳", "🧭", 10, "פרק", "פרקים", _DERECH_HASHEM_SECS.map(function (s) { return [s.he, s.ref]; })));
+        if (typeof _LESHON_CHAKHAMIM_SECS !== "undefined") add.push(listBook("leshon-chakhamim", "לשון חכמים", "📜", 1, "סימן", "סימנים", _LESHON_CHAKHAMIM_SECS.map(function (s) { return [s.he, s.ref]; })));
         var nh = [["הקדמת בן המחבר", "Nefesh HaChayim, An Introduction by the Author's Son"]];
         chaps("שער א", "Nefesh HaChayim, Gate I", 22, nh);
         nh.push(["הגה\"ה מהרי\"ץ", "Nefesh HaChayim, Reb Itzele's Long Annotation"]);
@@ -6437,16 +6469,249 @@
     function fetchRefText(ref, cb) {
       luxSefJson("https://www.sefaria.org/api/v3/texts/" + encodeURIComponent(ref) + "?version=hebrew")
         .then(function (data) {
-          var flat = flatParas(data && data.versions && data.versions[0] ? data.versions[0].text : null);
-          if (flat.length) return cb(flat);
+          var raw = data && data.versions && data.versions[0] ? data.versions[0].text : null;
+          var flat = flatParas(raw);
+          if (flat.length) return cb(flat, raw);
           // חלק מהספרים (בן איש חי) חוזרים ריקים ב-v3 — ננסה את ה-API הישן
           return luxSefJson("https://www.sefaria.org/api/texts/" + encodeURIComponent(ref) + "?pad=0&lang=he")
             .then(function (d2) {
               var f2 = flatParas(d2 && d2.he);
-              cb(f2.length ? f2 : null);
+              cb(f2.length ? f2 : null, d2 && d2.he);
             });
         })
         .catch(function () { cb(null); });
+    }
+
+    /* ── סימניות ומיקום אחרון בקורא סדר הלימוד (11/2026) — מאגר אחד עם הספר הראשי ──
+       סימנייה או "מיקום אחרון" מסדר הלימוד נכתבים לאותו מפתח ובאותו מבנה רשומה שבהם משתמש הקורא של
+       הספר עצמו באתר — כך הם מופיעים ברשימת הסימניות שלו, וסימנייה שנעשתה שם מוצגת כאן כ"מסומן":
+         · ספרי הספרייה — "sn-bm2": { ספר: [{ key: "תת-ספר|סעיף|פסקה", label, sub, ts }] }; בפרשות החומש
+           "תת-ספר|פרשה|פרק|פסוק"; מיקום אחרון — "…|__LP__" עם isLastPos (אחד לכל ספר)
+         · בן איש חי — "bih_bookmarks_v1": [{ y, p, h, label, mode, ts }] (מיקום אחרון: isLastPos, אחד לכל שנה)
+         · תהילים — "tehillim_bookmarks_v1": [פרק] (שם הסימנייה היא לפרק שלם), "tehillim_lastpos_v1": { ch, v, ts }
+       יחידת לימוד ממופה לסעיף של הספר לפי ה-ref שלה מול openSefarimNosafimPage("__catalog") (script.js),
+       ומספר הפסקה = האינדקס ברמה העליונה של הטקסט שחזר מספריא (כך ממספר גם הקורא הראשי).
+       ספר שאין לו קורא באתר (תניא) נשמר רק כאן, ב-lux_plan_marks_v1. לא משנים אף מבנה קיים. */
+    var PM_SN = "sn-bm2", PM_BIH = "bih_bookmarks_v1", PM_TH = "tehillim_bookmarks_v1", PM_TH_LP = "tehillim_lastpos_v1";
+    var PM_LOCAL = "lux_plan_marks_v1";
+    function pmNorm(r) {
+      return String(r || "").replace(/_/g, " ").replace(/[.:,]/g, " ").replace(/['’׳]/g, "")
+        .replace(/\s+/g, " ").trim().toLowerCase();
+    }
+    // אותו סעיף בכתיב אחר: סדר הלימוד ← הספרייה
+    var PM_ALIAS = [[/^pirkei avot /, "mishnah avot "], [/^(kedushat levi leviticus) shemini$/, "$1 shmini"], [/^(kedushat levi numbers) naso$/, "$1 nasso"]];
+    var _pmCat = null;
+    function pmCatalog() {
+      if (_pmCat) return _pmCat;
+      var cat = null;
+      try { if (typeof window.openSefarimNosafimPage === "function") cat = window.openSefarimNosafimPage("__catalog"); } catch (e) {}
+      if (!Array.isArray(cat)) return null;
+      var map = {}, ranges = {};
+      cat.forEach(function (b) {
+        // רק ספרי הספרייה (ב"תפילות נוספות" אין סימניות ומיקום אחרון), ובלי ספרים שאין בהם סימניית פסקה
+        if (!b || b.mode !== "sefarim" || b.solo || b.cmBook) return;
+        function add(secs, sb) {
+          (secs || []).forEach(function (s, i) {
+            if (!s || !s.ref || /^[A-Z]+:/.test(s.ref)) return;   // LOCAL: / BENYEHUDA: — לא מספריא
+            var loc = { b: b.id, bHe: b.he, sb: sb ? sb.id : "", sbHe: sb ? sb.he : null, sec: i, he: s.he || "" };
+            // פרשה = טווח פסוקים ("Genesis 1:1-6:8"; וילך/האזינו — פרק אחד: "Deuteronomy 31:1-30")
+            var m = /^(.*) (\d+):(\d+)-(?:(\d+):)?(\d+)$/.exec(String(s.ref).replace(/_/g, " "));
+            if (m) {
+              loc.c1 = +m[2]; loc.v1 = +m[3]; loc.c2 = m[4] ? +m[4] : +m[2]; loc.v2 = +m[5]; loc.multi = !!m[4];
+              var bn = pmNorm(m[1]);
+              (ranges[bn] = ranges[bn] || []).push(loc);
+              return;
+            }
+            var k = pmNorm(s.ref);
+            if (!map[k]) map[k] = loc;   // אותו ref פעמיים (יו"ד קסח/קסט) — הראשון
+          });
+        }
+        add(b.sections, null);
+        (b.subBooks || []).forEach(function (sb) { add(sb.sections, sb); });
+      });
+      _pmCat = { map: map, ranges: ranges };
+      return _pmCat;
+    }
+    // יחידת לימוד → המקום שלה בספר הראשי. st: "th" תהילים · "bih" בן איש חי · "sn" ספרייה (mode: para — סעיף
+    // שלם, one — היחידה היא פסקה אחת בתוך סעיף, range — פרק בחומש שמחולק לפרשות) · "local" אין קורא מקביל ·
+    // "none" הקטלוג לא זמין כרגע (בלי סימניות, כדי לא לכתוב למאגר הלא נכון)
+    function pmUnitLoc(bk, i) {
+      try {
+        if (bk.id === "tehillim") return { st: "th", ch: i + 1 };
+        var ref = String(bk.ref(i) || "");
+        var mb = /^Ben Ish Hai, Halachot (1st|2nd) Year, (.+)$/.exec(ref);
+        if (mb) {
+          var y = mb[1] === "1st" ? 0 : 1;
+          var ys = (typeof _BIH_YEARS !== "undefined" && _BIH_YEARS[y]) ? _BIH_YEARS[y].parshiyot : null;
+          if (!ys) return { st: "none" };
+          for (var p = 0; p < ys.length; p++) if (ys[p].en === mb[2]) return { st: "bih", y: y, p: p, he: ys[p].he };
+          return { st: "local" };
+        }
+        var c = pmCatalog();
+        if (!c) return { st: "none" };
+        var k = pmNorm(ref);
+        PM_ALIAS.forEach(function (a) { k = k.replace(a[0], a[1]); });
+        if (c.map[k]) return { st: "sn", mode: "para", loc: c.map[k] };
+        var m = /^(.*) (\d+)$/.exec(k);
+        if (m && c.map[m[1]]) return { st: "sn", mode: "one", loc: c.map[m[1]], para: +m[2] - 1 };
+        if (m && c.ranges[m[1]]) return { st: "sn", mode: "range", list: c.ranges[m[1]], chap: +m[2] };
+        return { st: "local" };
+      } catch (e) { return { st: "none" }; }
+    }
+    // לכל פסקה שמוצגת (אותו סדר ואותו מספר כמו flatParas): ti — האינדקס ברמה העליונה של הטקסט מספריא,
+    // כולל איברים ריקים (כך ממספר הקורא של הספרייה); ni — המספר הסידורי בלי הריקים (כך ממספר קורא
+    // הבן איש חי); first — הפסקה הראשונה של אותו איבר (איבר מקונן מוצג כאן בכמה פסקאות)
+    function pmSlots(raw) {
+      var out = [];
+      if (typeof raw === "string") { if (raw.trim()) out.push({ ti: 0, ni: 0, first: true }); return out; }
+      if (!Array.isArray(raw)) return out;
+      var ni = -1;
+      raw.forEach(function (x, ti) {
+        if (Array.isArray(x) ? x.join(" ") : (typeof x === "string" ? x : String(x))) ni++;
+        var n = flatParas(x).length;
+        for (var j = 0; j < n; j++) out.push({ ti: ti, ni: Math.max(0, ni), first: j === 0 });
+      });
+      return out;
+    }
+    // פסקה מוצגת → רשומת הסימנייה שלה (מפתח ותוויות בדיוק כמו שהקורא הראשי כותב). show = כפתור מעל הפסקה
+    function pmMark(bk, u, U, k) {
+      var loc = U && U.loc, sl = U && U.slots[k];
+      if (!loc || !sl || loc.st === "none") return null;
+      var n;
+      if (loc.st === "th") {
+        return { st: "th", ch: loc.ch, v: sl.ti + 1, show: false, lpSec: "פרק " + heNum(loc.ch), lpTail: "פסוק " + heNum(sl.ti + 1) };
+      }
+      if (loc.st === "bih") {
+        n = heNum(sl.ni + 1);
+        return { st: "bih", y: loc.y, p: loc.p, h: sl.ni, mode: loc.y ? "y1" : "y0", show: sl.first, name: "הלכה " + n,
+          label: loc.he + " הלכה " + n, lpSec: loc.he, lpTail: "הלכה " + n,
+          lpLabel: "📍 מיקום אחרון — " + loc.he + " — הלכה " + n + " (" + (loc.y ? "שנה שניה" : "שנה ראשונה") + ")" };
+      }
+      if (loc.st === "local") {
+        n = heNum(k + 1);
+        return { st: "local", book: bk.id, key: u + "|" + k, show: true, name: n, lpSec: bk.label ? bk.label(u) : bk.unit + " " + (u + 1), lpTail: n };
+      }
+      if (loc.st !== "sn") return null;
+      var L = loc.loc, para = sl.ti, show = sl.first;
+      if (loc.mode === "one") { para = loc.para; show = k === 0; }
+      else if (loc.mode === "range") {
+        var c = loc.chap, v = sl.ti + 1;
+        L = null;
+        for (var q = 0; q < loc.list.length; q++) {
+          var r = loc.list[q];
+          if ((c > r.c1 || (c === r.c1 && v >= r.v1)) && (c < r.c2 || (c === r.c2 && v <= r.v2))) { L = r; break; }
+        }
+        if (!L) return null;
+        if (L.multi) {
+          // פרשה של כמה פרקים: הקורא הראשי שומר סימנייה לפסוק ("תת-ספר|פרשה|פרק|פסוק", אינדקסים בתוך הפרשה)
+          // ומיקום אחרון לפרק בתוך הפרשה
+          var ci = c - L.c1, vi = c === L.c1 ? v - L.v1 : v - 1;
+          return { st: "sn", b: L.b, sub: L.sbHe, show: true, name: "פרק " + heNum(c) + " פסוק " + heNum(v),
+            key: L.sb + "|" + L.sec + "|" + ci + "|" + vi,
+            label: (L.he ? L.he + " — " : "") + "פרק " + heNum(c) + " פסוק " + heNum(v),
+            lpKey: L.sb + "|" + L.sec + "|" + ci + "|__LP__",
+            // התווית השמורה (כמו בקורא הראשי) סופרת פרקים בתוך הפרשה; בשורה שבקורא הזה — מספר הפרק עצמו
+            lpLabel: "📍 מיקום אחרון — " + (L.he || L.bHe) + " — " + heNum(ci + 1),
+            lpSec: L.he || L.bHe, lpTail: "פרק " + heNum(c) };
+        }
+        para = v - L.v1;
+      }
+      n = heNum(para + 1);
+      var tan = L.b === "tanakh";
+      return { st: "sn", b: L.b, sub: L.sbHe, show: show, name: tan ? "פסוק " + n : n,
+        key: L.sb + "|" + L.sec + "|" + para,
+        label: tan ? String(L.he || "").replace(/ — .*$/, "") + " פסוק " + n : (L.he || "סעיף") + " — " + n,
+        lpKey: L.sb + "|" + L.sec + "|" + para + "|__LP__",
+        lpLabel: "📍 מיקום אחרון — " + (L.he || L.bHe) + " — " + n,
+        lpSec: tan ? String(L.he || "").replace(/ — .*$/, "") : (L.he || L.bHe), lpTail: tan ? "פסוק " + n : n };
+    }
+    // קריאה אחת של כל המאגרים (לצביעת עשרות כפתורים בלי JSON.parse לכל אחד)
+    function pmStores() {
+      var sn = jget(PM_SN, {}), bih = jget(PM_BIH, []), th = jget(PM_TH, []), lc = jget(PM_LOCAL, {});
+      return {
+        sn: (sn && typeof sn === "object" && !Array.isArray(sn)) ? sn : {},
+        bih: Array.isArray(bih) ? bih : [],
+        th: Array.isArray(th) ? th : [],
+        thLp: jget(PM_TH_LP, null),
+        local: (lc && typeof lc === "object" && !Array.isArray(lc)) ? lc : {}
+      };
+    }
+    function pmSnArr(S, b) { return Array.isArray(S.sn[b]) ? S.sn[b] : []; }
+    function pmLocalOf(S, book) { var o = S.local[book]; return (o && typeof o === "object") ? o : {}; }
+    function pmBihMode(x) { return x.mode || (x.y === 2 ? "drashot" : x.y === 1 ? "y1" : "y0"); }
+    function pmHas(S, m) {
+      if (m.st === "sn") return pmSnArr(S, m.b).some(function (x) { return x && x.key === m.key; });
+      if (m.st === "bih") return S.bih.some(function (x) { return x && !x.isLastPos && x.y === m.y && x.p === m.p && x.h === m.h; });
+      if (m.st === "th") return S.th.indexOf(m.ch) !== -1;
+      if (m.st === "local") return (pmLocalOf(S, m.book).bm || []).indexOf(m.key) !== -1;
+      return false;
+    }
+    // האם המיקום האחרון השמור בספר הוא הפסקה הזו
+    function pmLpIs(S, m) {
+      if (m.st === "sn") return pmSnArr(S, m.b).some(function (x) { return x && x.isLastPos && x.key === m.lpKey; });
+      if (m.st === "bih") return S.bih.some(function (x) { return x && x.isLastPos && pmBihMode(x) === m.mode && x.y === m.y && x.p === m.p && x.h === m.h; });
+      if (m.st === "th") return !!(S.thLp && S.thLp.ch === m.ch && (S.thLp.v ? S.thLp.v === m.v : m.v === 1));
+      if (m.st === "local") { var lp = pmLocalOf(S, m.book).lp; return !!(lp && lp.key === m.key); }
+      return false;
+    }
+    // כתיבת בחירת משתמש — כמו הקוראים: באחסון מלא מפנה מטמון, ואם נכשל — הודעה (_userSetItem, script.js)
+    function pmWrite(key, val) {
+      var s = JSON.stringify(val);
+      if (typeof window._userSetItem === "function") return !!window._userSetItem(key, s);
+      try { localStorage.setItem(key, s); return true; } catch (e) { return false; }
+    }
+    // הוספה/הסרה של סימנייה: true — נוספה, false — הוסרה, null — האחסון נכשל
+    function pmToggle(m) {
+      var S = pmStores(), had = pmHas(S, m), arr, ok = false;
+      if (m.st === "sn") {
+        arr = pmSnArr(S, m.b);
+        if (had) arr = arr.filter(function (x) { return !x || x.key !== m.key; });
+        else arr.unshift({ key: m.key, label: m.label, sub: m.sub || null, ts: Date.now() });
+        S.sn[m.b] = arr;
+        ok = pmWrite(PM_SN, S.sn);
+      } else if (m.st === "bih") {
+        arr = S.bih;
+        if (had) arr = arr.filter(function (x) { return !x || x.isLastPos || !(x.y === m.y && x.p === m.p && x.h === m.h); });
+        else arr.push({ y: m.y, p: m.p, h: m.h, label: m.label, mode: m.mode, ts: Date.now() });
+        ok = pmWrite(PM_BIH, arr);
+      } else if (m.st === "th") {
+        arr = S.th;
+        if (had) arr = arr.filter(function (x) { return x !== m.ch; });
+        else arr.push(m.ch);
+        ok = pmWrite(PM_TH, arr);
+      } else if (m.st === "local") {
+        var o = pmLocalOf(S, m.book);
+        arr = Array.isArray(o.bm) ? o.bm : [];
+        if (had) arr = arr.filter(function (x) { return x !== m.key; });
+        else arr.push(m.key);
+        o.bm = arr;
+        S.local[m.book] = o;
+        ok = pmWrite(PM_LOCAL, S.local);
+      }
+      return ok ? !had : null;
+    }
+    // "מיקום אחרון" — טוגל כמו בקוראים: true — נשמר (מחליף את הקודם של אותו ספר), "removed" — הוסר, false — נכשל
+    function pmLpToggle(m) {
+      var S = pmStores(), same = pmLpIs(S, m), arr, ok = false;
+      if (m.st === "sn") {
+        arr = pmSnArr(S, m.b).filter(function (x) { return !x || !x.isLastPos; });
+        if (!same) arr.unshift({ key: m.lpKey, label: m.lpLabel, sub: m.sub || null, ts: Date.now(), isLastPos: true });
+        S.sn[m.b] = arr;
+        ok = pmWrite(PM_SN, S.sn);
+      } else if (m.st === "bih") {
+        arr = S.bih.filter(function (x) { return !x || !(x.isLastPos && pmBihMode(x) === m.mode); });
+        if (!same) arr.unshift({ y: m.y, p: m.p, h: m.h, label: m.lpLabel, isLastPos: true, mode: m.mode, ts: Date.now() });
+        ok = pmWrite(PM_BIH, arr);
+      } else if (m.st === "th") {
+        if (same) { try { localStorage.removeItem(PM_TH_LP); ok = true; } catch (e) {} }
+        else ok = pmWrite(PM_TH_LP, { ch: m.ch, v: m.v || null, ts: Date.now() });
+      } else if (m.st === "local") {
+        var o = pmLocalOf(S, m.book);
+        if (same) delete o.lp; else o.lp = { key: m.key, ts: Date.now() };
+        S.local[m.book] = o;
+        ok = pmWrite(PM_LOCAL, S.local);
+      }
+      return ok ? (same ? "removed" : true) : false;
     }
 
     /* ── קורא הלימוד היומי ── */
@@ -6489,6 +6754,7 @@
           '<div class="lux-pl-head-prog" aria-hidden="true"><div class="lux-pl-head-fill" style="width:' + hdPct + '%;"></div></div>' +
         "</div>" +
         '<div id="lux-pl-area" class="lux-sel-area holy-text-style"><div class="ux-ph"><p style="text-align:center;color:#94a3b8;padding:2rem;">טוען את הלימוד של היום...</p></div></div>' +
+        '<button type="button" id="lux-pl-lpbar" class="lux-pl-lpbar"></button>' +
         '<div class="lux-sel-foot">' +
           '<button type="button" id="lux-pl-fminus" class="lux-sel-fbtn" aria-label="הקטן כתב">−</button>' +
           '<button type="button" id="lux-pl-fplus" class="lux-sel-fbtn" aria-label="הגדל כתב">+</button>' +
@@ -6496,6 +6762,7 @@
           '<span class="lux-sel-foot-sep"></span>' +
           '<button type="button" class="lux-sel-scroll-btn" onclick="window._toggleAutoScroll(\'#lux-pl-area\', this)" aria-label="התחל גלילה אוטומטית">▶</button>' +
           '<button type="button" class="auto-scroll-speed-btn lux-sel-speed" onclick="window._cycleAutoScrollSpeed(this)" aria-label="מהירות גלילה">1x</button>' +
+          '<button type="button" id="lux-pl-lp" class="lux-sel-fbtn lux-pl-lp" aria-label="שמור מיקום אחרון בספר" title="שמור מיקום אחרון">📌</button>' +
           '<button type="button" id="lux-pl-done" class="lux-tr-done"' + (bookDone ? " disabled" : "") + ">" + (doneToday ? "✓ הושלם היום" : bookDone ? "🎉 הספר הושלם" : "✓ למדתי — עברו ליום הבא") + "</button>" +
         "</div>";
       document.body.appendChild(ov);
@@ -6509,6 +6776,109 @@
       ov.querySelector("#lux-pl-fplus").addEventListener("click", function () { fs = Math.min(200, luxFsNow(fs) + 10); applyFs._user = true; applyFs(); });
       ov.querySelector("#lux-pl-fminus").addEventListener("click", function () { fs = Math.max(60, luxFsNow(fs) - 10); applyFs._user = true; applyFs(); });
       ov.querySelector(".lux-sel-close").addEventListener("click", function () { luxModalClose("lux-plan-reader"); });
+      // ── סימניות ומיקום אחרון (11/2026) — נכתבים למאגר של הספר הראשי; ראו "סימניות ומיקום אחרון" למעלה ──
+      var pmUnits = {};        // אינדקס יחידה → { loc, slots } של מה שמוצג כרגע
+      var pmLpEl = null;       // הפסקה של המיקום האחרון, אם היא במנה שמוצגת
+      var lpBar = ov.querySelector("#lux-pl-lpbar"), lpBtn = ov.querySelector("#lux-pl-lp");
+      function pmParas() { return area.querySelectorAll("p.lux-sel-para[data-u]"); }
+      function pmMarkOfEl(p) {
+        var u = +p.getAttribute("data-u");
+        return pmMark(bk, u, pmUnits[u], +p.getAttribute("data-pi"));
+      }
+      function pmBtnHtml(u, k, on, name) {
+        var t = "סימנייה — " + esc(name);
+        return '<div class="sn-vbm-row lux-pm-row"><button type="button" class="sn-vbm lux-pm-btn' + (on ? " on" : "") +
+          '" data-u="' + u + '" data-pi="' + k + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + t + '" title="' + t + '">' +
+          (on ? "🔖 מסומן" : "🔖 סמן") + "</button></div>";
+      }
+      // השורה שמעל הסרגל: מוצגת רק כשהמיקום האחרון של הספר נמצא במנה שעל המסך, ולחיצה עליה קופצת אליו
+      function pmSyncLp(S) {
+        S = S || pmStores();
+        var ps = pmParas(), el = null, mk = null;
+        for (var i = 0; i < ps.length; i++) {
+          var m = pmMarkOfEl(ps[i]);
+          if (m && pmLpIs(S, m)) { el = ps[i]; mk = m; break; }
+        }
+        pmLpEl = el;
+        if (!lpBar) return;
+        lpBar.classList.toggle("show", !!el);
+        // שם הסעיף מתקצר ב-… כשאין מקום; מספר הפסקה והכפתור נשארים תמיד
+        lpBar.innerHTML = el ? '<span class="lux-pl-lpbar-t">📍<span> מיקום אחרון</span></span>' +
+          '<span class="lux-pl-lpbar-s">' + esc(mk.lpSec || "") + '</span><span class="lux-pl-lpbar-n">' + esc(mk.lpTail || "") + "</span>" +
+          '<span class="lux-pl-lpbar-go">מעבר</span>' : "";
+        if (el) lpBar.setAttribute("aria-label", "מעבר למיקום האחרון — " + (mk.lpSec || "") + " " + (mk.lpTail || ""));
+      }
+      // כפתור "🔖 סמן" מעל כל פסקה (בתהילים — מתחת לכותרת הפרק, כי שם הסימנייה היא לפרק שלם)
+      function pmDecorate() {
+        var S = pmStores();
+        area.querySelectorAll("h3.lux-pl-unit[data-u]").forEach(function (h) {
+          var u = +h.getAttribute("data-u"), U = pmUnits[u];
+          if (!U || !U.loc || U.loc.st !== "th" || !U.slots.length) return;
+          h.insertAdjacentHTML("afterend", pmBtnHtml(u, -1, pmHas(S, U.loc), "פרק " + heNum(U.loc.ch)));
+        });
+        Array.prototype.forEach.call(pmParas(), function (p) {
+          var m = pmMarkOfEl(p);
+          if (m && m.show) p.insertAdjacentHTML("beforebegin", pmBtnHtml(p.getAttribute("data-u"), p.getAttribute("data-pi"), pmHas(S, m), m.name));
+        });
+        pmSyncLp(S);
+      }
+      // הפסקה שבראש אזור הקריאה — אותו חישוב כמו בקורא הספרייה (_snCurrentVisiblePara)
+      function pmVisiblePara() {
+        var ps = pmParas(), top = area.getBoundingClientRect().top, best = null, bestD = Infinity;
+        for (var i = 0; i < ps.length; i++) {
+          var r = ps[i].getBoundingClientRect();
+          if (r.bottom < top) continue;
+          var d = Math.abs(r.top - top - 40);
+          if (d < bestD) { bestD = d; best = ps[i]; }
+        }
+        return best;
+      }
+      function pmLpFlash(cls) {
+        if (!lpBtn) return;
+        clearTimeout(lpBtn.__pmT);
+        lpBtn.classList.remove("lux-pl-lp-ok", "lux-pl-lp-off");
+        lpBtn.classList.add(cls);
+        lpBtn.__pmT = setTimeout(function () { lpBtn.classList.remove(cls); }, cls === "lux-pl-lp-ok" ? 3000 : 1600);
+      }
+      if (lpBtn) lpBtn.addEventListener("click", function () {
+        var p = pmVisiblePara(), m = p ? pmMarkOfEl(p) : null;
+        if (!m) return;
+        var res = pmLpToggle(m);
+        if (!res) return;   // האחסון מלא/חסום — _userSetItem כבר הודיע
+        if (res === "removed") {
+          if (typeof window.showBookmarkRemovedToast === "function") window.showBookmarkRemovedToast("🎈 המיקום האחרון הוסר");
+          pmLpFlash("lux-pl-lp-off");
+        } else {
+          if (typeof window.showToast === "function") window.showToast("📌 נשמר מיקום אחרון — לחיצה נוספת תסיר", "success", 2500);
+          pmLpFlash("lux-pl-lp-ok");
+        }
+        pmSyncLp();
+      });
+      if (lpBar) lpBar.addEventListener("click", function () {
+        var el = pmLpEl;
+        if (!el || !el.isConnected) { pmSyncLp(); return; }
+        // 40px מראש האזור — הנקודה שלפיה pmVisiblePara מזהה את הפסקה (📌 מיד אחרי הקפיצה = אותה פסקה),
+        // ומשאיר מקום לכפתור הסימנייה שמעליה
+        area.scrollTop += el.getBoundingClientRect().top - area.getBoundingClientRect().top - 40;
+        el.classList.remove("lux-pm-flash");
+        void el.offsetWidth;
+        el.classList.add("lux-pm-flash");
+        setTimeout(function () { el.classList.remove("lux-pm-flash"); }, 1800);
+      });
+      area.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest(".lux-pm-btn") : null;
+        if (!btn) return;
+        var u = +btn.getAttribute("data-u"), k = +btn.getAttribute("data-pi"), U = pmUnits[u];
+        var m = !U ? null : (k < 0 ? U.loc : pmMark(bk, u, U, k));
+        if (!m) return;
+        var added = pmToggle(m);
+        if (added === null) return;   // האחסון מלא/חסום — בלי "נשמרה" שקרי
+        btn.classList.toggle("on", added);
+        btn.setAttribute("aria-pressed", added ? "true" : "false");
+        btn.textContent = added ? "🔖 מסומן" : "🔖 סמן";
+        if (added) { if (typeof window.showToast === "function") window.showToast("🔖 הסימנייה נשמרה", "success", 2200); }
+        else if (typeof window.showBookmarkRemovedToast === "function") window.showBookmarkRemovedToast();
+      });
       var doneBtn = ov.querySelector("#lux-pl-done");
       if (doneToday || bookDone) doneBtn.classList.add("lux-tr-done-on");
       doneBtn.addEventListener("click", function () {
@@ -6673,6 +7043,8 @@
         // רק אם ההודעה הספיקה להיראות (_uxSoftIn). עד 09/2026: ההודעה הבהבה לרגע והתחלפה
         // בבת אחת בטקסט — "נפתח ואז נטען מחדש"
         area.innerHTML = '<div class="ux-ph"><p style="text-align:center;color:#94a3b8;padding:2rem;">טוען את הלימוד של היום...</p></div>';
+        pmUnits = {};
+        pmSyncLp();
         var ph = typeof window._uxPhMark === "function" ? window._uxPhMark() : null;
         // נושאי הכלים המסומנים ordered משובצים בתוך טקסט היחידה לפי דיבור-המתחיל — אותו מנגנון
         // כמו בקורא "ספרים נוספים" (_buildTextWithInlineComments, script.js); שכבה בלי ordered
@@ -6710,16 +7082,20 @@
         function loadNext() {
           if (token !== loadToken) return;
           if (idx >= to) {
-            area.innerHTML = html + '<div class="lux-sel-credit">✦<br>המקור: ספריית Sefaria.org (רישיון פתוח)<br>לימוד פורה! 🙌</div>';
+            area.innerHTML = html + '<div class="lux-sel-credit">✦<br>לימוד פורה! 🙌</div>';
+            try { pmDecorate(); } catch (ePm) {}
             area.scrollTop = 0;
             if (typeof window._uxSoftIn === "function") window._uxSoftIn(area.children, ph);
             return;
           }
           var i = idx++;
-          fetchRefText(bk.ref(i), function (paras) {
+          fetchRefText(bk.ref(i), function (paras, raw) {
             if (token !== loadToken) return;
-            html += '<h3 class="lux-pl-unit">' + esc(bk.label ? bk.label(i) : bk.unit + " " + (i + 1)) + "</h3>";
-            var unitHtml = paras ? paras.map(function (p) { return '<p class="lux-sel-para">' + p + "</p>"; }).join("") : "";
+            html += '<h3 class="lux-pl-unit" data-u="' + i + '">' + esc(bk.label ? bk.label(i) : bk.unit + " " + (i + 1)) + "</h3>";
+            // data-u / data-pi — היחידה והמקום של הפסקה בה; לפיהם pmDecorate משבץ את כפתורי הסימנייה
+            var slots = paras ? pmSlots(raw) : [];
+            pmUnits[i] = { loc: pmUnitLoc(bk, i), slots: slots.length === (paras ? paras.length : 0) ? slots : [] };
+            var unitHtml = paras ? paras.map(function (p, k) { return '<p class="lux-sel-para" data-u="' + i + '" data-pi="' + k + '">' + p + "</p>"; }).join("") : "";
             if (!paras) html += '<p style="color:#b45309;text-align:center;">לא הצלחנו לטעון חלק זה — בדקו את החיבור.</p>';
             loadCms(i, unitHtml, function (withCms) { html += withCms; loadNext(); });
           });

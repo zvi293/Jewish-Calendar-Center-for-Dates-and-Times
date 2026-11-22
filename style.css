@@ -928,6 +928,12 @@
       .prayer-richtext .pr-kad small { font-size: 1em; }
       .prayer-richtext .pr-13,
       .prayer-richtext .pr-13 b { color: #b45309; }
+      /* נוסח קצר שיצא מהתיבה הכחולה (ערבית עדות המזרח: ברכו, ברוך שם בלחש, "הריני מכין", "ובתורתך") — מעט קטן וכחול;
+         כמו pr-kad בצבע אחר: גם ה-small שבתוכו ("בלחש:", ההוראה שלפני "הריני מכין") בגודל של הפסקה */
+      .prayer-richtext .pr-blue,
+      .prayer-richtext .pr-blue b { color: #1e40af; }
+      .prayer-richtext .pr-blue { font-size: 0.78em; }
+      .prayer-richtext .pr-blue small { font-size: 1em; }
 
       /* כוונות בתוך נוסח התפילה (פותח את ידך בברכת המזון ובאשרי, אנא בכח, י"ג מדות) —
          10/2026: צבע משלהן, נפרד גם מהטקסט (שחור) וגם מהתוספות העונתיות (pr-add, בורדו):
@@ -9822,6 +9828,8 @@ html.dark .prayer-richtext .pr-kad,
 html.dark .prayer-richtext .pr-kad b { color: #86efac; }
 html.dark .prayer-richtext .pr-13,
 html.dark .prayer-richtext .pr-13 b { color: #fcd34d; }
+html.dark .prayer-richtext .pr-blue,
+html.dark .prayer-richtext .pr-blue b { color: #93c5fd; }
 html.dark .rc-kav .rck-c { background: rgba(255, 255, 255, 0.04); border-color: rgba(147, 197, 253, 0.28); }
 html.dark .rc-kav .rck-on { border-color: #e8c15a; background: rgba(232, 193, 90, 0.14); }
 html.dark .rc-kav .rck-on .rck-m { color: #f2d98a; }

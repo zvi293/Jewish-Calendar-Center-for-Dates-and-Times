@@ -5516,18 +5516,25 @@
         btn: "לסדר האושפיזין ←",
       } : null);
       var dow = new Date().getDay();
+      // היום של חנוכה עכשיו (מתחלף בצאת הכוכבים) מול הלילה הקרוב (n): "היום: נר שני · הערב: נר שלישי",
+      // ואחרי צאת הכוכבים — "הלילה: נר שלישי"
+      var cd = 0;
+      try { cd = typeof window._chanukahDayNow === "function" ? window._chanukahDayNow() : 0; } catch (e) {}
       placeSeasCard("lux-chanukah-card", n >= 1 && n <= 9 ? {
-        cls: "lux-seas-chanukah", icon: "🕎", open: "openChanukahPage", key: n + "|" + lbl + "|" + dow,
+        cls: "lux-seas-chanukah", icon: "🕎", open: "openChanukahPage", key: n + "|" + cd + "|" + lbl + "|" + dow,
         title: "נרות חנוכה",
         sub: "נוסח " + lbl + " · ברכות, מעוז צור, יושב בסתר, סגולות ותפילות",
-        day: n === 9 ? "היום: זאת חנוכה — היום השמיני"
-          : "הערב: נר " + CH_ORD[n - 1] + (dow === 5 ? " · ערב שבת — לפני נרות שבת" : dow === 6 ? " · אחרי צאת השבת" : ""),
+        day: n === 9 ? "היום: זאת חנוכה — נר שמיני"
+          : cd === n ? "הלילה: נר " + CH_ORD[n - 1]
+          : (cd > 0 ? "היום: נר " + CH_ORD[cd - 1] + " · " : n === 1 ? "ערב חנוכה · " : "") + "הערב: נר " + CH_ORD[n - 1] +
+            (dow === 5 ? " · לפני נרות שבת" : dow === 6 ? " · אחרי צאת השבת" : ""),
         btn: "לסדר ההדלקה ←",
       } : null);
     }
     window.__luxPlaceSeasonal = placeSeasonal;
     injectEntry();
     placeSeasonal();
+    setInterval(placeSeasonal, 60000); // שורת היום בכרטיס חנוכה מתחלפת בצאת הכוכבים
     setTimeout(function () { injectEntry(); placeSeasonal(); }, 2600);
     // מעבר יום / החלפת נוסח / סוף החג — בדיקה זולה פעם בדקה ובחזרה ללשונית
     setInterval(placeSeasonal, 60000);
@@ -8687,11 +8694,9 @@
       var now = new Date();
       var h = hebOf(now);
       if (!h) return null;
-      // חנוכה — כמה ימים עברו מאז כ"ה בכסלו (0-7 → נר 1-8)
-      for (var i = 0; i < 8; i++) {
-        var back = hebOf(new Date(now.getTime() - i * 86400000));
-        if (back && /^Kislev/.test(back.m) && back.d === 25) return { mood: "chanuka", night: i + 1 };
-      }
+      // חנוכה — היום של חנוכה עכשיו (script.js: מתחלף בצאת הכוכבים, בשישי בהדלקת נרות שבת; 12/2026)
+      var chDay = typeof window._chanukahDayNow === "function" ? window._chanukahDayNow() : 0;
+      if (chDay > 0) return { mood: "chanuka", night: chDay };
       if (/^Adar/.test(h.m) && !/Adar I$/.test(h.m) && (h.d === 14 || h.d === 15)) return { mood: "purim", night: 0 };
       if (/^Av/.test(h.m) && (h.d === 9 || (h.d === 10 && now.getDay() === 0))) return { mood: "av9", night: 0 };
       return null;
@@ -8747,6 +8752,7 @@
       }
     }
     setTimeout(apply, 1200);
+    setTimeout(apply, 4000); // script.js (_chanukahDayNow) נטען אחרי lux.js בחלק מהטעינות
     setInterval(apply, 60000);
   });
 

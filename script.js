@@ -1195,9 +1195,11 @@ function initApp() {
 
   const cachedEvents = _jsonOr(_lsGet("moadim_cached_events_v3"), null);
   if (Array.isArray(cachedEvents) && cachedEvents.length) {
-    ALL_EVENTS = cachedEvents;
+    // מטמון מגרסה קודמת — השמות מחושבים מחדש (שמות חנוכה לפי היום, 12/2026)
+    const _renm = (a) => a.map((e) => (e && e.titleStr && e.type !== "moon" ? Object.assign({}, e, { name: normalizeEventName(e.name, e.titleStr) }) : e));
+    ALL_EVENTS = _renm(cachedEvents);
     const cachedFull = _jsonOr(_lsGet("moadim_cached_events_full_v3"), null);
-    window.ALL_EVENTS_FULL = Array.isArray(cachedFull) ? cachedFull : null;
+    window.ALL_EVENTS_FULL = Array.isArray(cachedFull) ? _renm(cachedFull) : null;
     const _todayY = new Date().getFullYear();
     window.FETCHED_YEARS =
       window.FETCHED_YEARS || new Set([_todayY - 1, _todayY, _todayY + 1]);
@@ -5753,6 +5755,8 @@ async function fetchLiveCalendarData() {
         "ז'בוטינסקי",
         "בן-גוריון",
         "חג הבנות",
+        "Hebrew Language", // יום השפה העברית — הוסר מהאתר (בקשת בעל האתר, 12/2026)
+        "השפה העברית",
       ];
       if (
         forbidden.some(
@@ -5939,12 +5943,21 @@ async function fetchLiveCalendarData() {
 
     showDashboard();
 
-    const nextH = ALL_EVENTS.find(
+    let nextH = ALL_EVENTS.find(
       (e) => e.type === "major" || e.type === "fast",
     );
+    // בחנוכה — היום של חנוכה עכשיו (מתחלף בצאת הכוכבים; בשישי בהדלקת נרות שבת): אחרי צאת הכוכבים
+    // "נר X" של מחר הוא כבר הנר של הלילה — "היום!", לא "בעוד 1 ימים"
+    let chNowH = false;
+    if (nextH && _chanukahDayOfTitle(nextH.titleStr) >= 0 && typeof window._chanukahDayNow === "function") {
+      const chNow = window._chanukahDayNow();
+      const chEv = chNow > 0 && (window.ALL_EVENTS_FULL || ALL_EVENTS).find((e) =>
+        _chanukahDayOfTitle(e.titleStr) === chNow && Math.abs(getDaysDiff(e.date)) <= 1);
+      if (chEv) { nextH = chEv; chNowH = true; }
+    }
     if (nextH) {
       window._nextMoadName = nextH.name;
-      const diffH = getDaysDiff(nextH.date);
+      const diffH = chNowH ? 0 : getDaysDiff(nextH.date);
       if (diffH <= 0) {
         // ביום המועד עצמו — מציגים זמני כניסה ויציאה במקום "בעוד 0 ימים"
         document.getElementById("stat-next").innerHTML =
@@ -5990,6 +6003,17 @@ async function fetchLiveCalendarData() {
   }
 }
 
+// היום של חנוכה שבתאריך של אירוע Hebcal: "Chanukah: N Candle(s)" (על ערב ההדלקה) → N-1 (0 = ערב חנוכה),
+// "Chanukah: 8th Day" → 8; אחר — -1
+var _CH_DAY_ORD = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שביעי", "שמיני"];
+function _chanukahDayOfTitle(title) {
+  var t = String(title || "");
+  var m = /^Chanukah: (\d) Candles?$/i.exec(t);
+  if (m) return +m[1] - 1;
+  if (/^Chanukah: 8th Day$/i.test(t)) return 8;
+  return -1;
+}
+
 // ── אחידות שמות אירועים: ראש השנה א'/ב' וסליחות לפי נוסח ──────
 function normalizeEventName(name, title) {
   var n = String(name || "");
@@ -5998,6 +6022,11 @@ function normalizeEventName(name, title) {
   if (/^Rosh Hashana II$/i.test(t)) return "ראש השנה ב'";
   if (/^Rosh Hashana \d{4}$/i.test(t)) return "ראש השנה א'";
   if (/^Leil Selichot$/i.test(t)) return "סליחות לפי אשכנז";
+  // חנוכה — כל תאריך לפי היום של חנוכה שבו (היום מתחלף בצאת הכוכבים, 12/2026): Hebcal רושם "N נרות" על הערב של
+  // ההדלקה, ולכן בכ"ד כסלו היה "א׳ נר" ובשבת כ"ה "ב׳ נרות". כאן — כ"ד כסלו "ערב חנוכה", כ"ה "נר ראשון" … ב'/ג' טבת "נר שמיני"
+  var chD = _chanukahDayOfTitle(t);
+  if (chD === 0) return "ערב חנוכה";
+  if (chD > 0) return "חנוכה · נר " + _CH_DAY_ORD[chD - 1] + (chD === 8 ? " · זאת חנוכה" : "");
   // גיבוי לפי השם העברי — למקרה שאין title (מטמון ישן)
   if (/^ראש השנה \d{4}$/.test(n)) return "ראש השנה א'";
   return n;
@@ -8652,6 +8681,7 @@ async function ensureYearFetched(year) {
     data.items.forEach(function (ev) {
       if (!ev.date || !ev.category) return;
       if (ev.category === "candles" || ev.category === "havdalah") return;
+      if (/Hebrew Language|השפה העברית/.test((ev.title || "") + (ev.hebrew || ""))) return; // הוסר מהאתר (12/2026)
       var type = "minor",
         icon = "📅";
       var name = ev.hebrew || ev.title || "";
@@ -10825,6 +10855,33 @@ window._chanukahNight = function () {
   return 0;
 };
 
+// היום של חנוכה עכשיו (1–8), 0 מחוץ לחנוכה — בשביל כל מה שמראה "איזה נר עכשיו" (החנוכייה בהירו, הכרטיס,
+// הסדר, "המועד הבא"). מתחלף בצאת הכוכבים, כמו התאריך העברי באתר; ביום שישי — כבר בהדלקת נרות שבת, כי אז
+// מדליקים בפועל את נר חנוכה (בקשת בעל האתר, 12/2026). ?chanday=0..8 — דגל הדגמה
+window._chanukahDayNow = function () {
+  try {
+    var q = new URLSearchParams(location.search).get("chanday");
+    if (q && /^[0-8]$/.test(q)) return +q;
+  } catch (e) {}
+  try {
+    var now = new Date();
+    var day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var sw = typeof _prayerZman === "function" ? _prayerZman(day, now.getDay() === 5 ? "candleLighting" : "tzeit7083deg") : null;
+    if (sw && now >= sw) day.setDate(day.getDate() + 1);
+    var fmt = new Intl.DateTimeFormat("en-u-ca-hebrew", { month: "long", day: "numeric" });
+    for (var k = 0; k < 8; k++) {
+      var d = new Date(day.getFullYear(), day.getMonth(), day.getDate() - k, 12);
+      var hm = "", hd = 0;
+      fmt.formatToParts(d).forEach(function (pt) {
+        if (pt.type === "month") hm = pt.value;
+        if (pt.type === "day") hd = parseInt(pt.value, 10) || 0;
+      });
+      if (hm === "Kislev" && hd === 25) return k + 1;
+    }
+  } catch (e) {}
+  return 0;
+};
+
 // מונה "יושב בסתר ז' פעמים" — כל סימון מחזיר לתחילת "ויהי נועם" (גלילה מיידית: בלי smooth במודאל נעול)
 window._chCountTap = function (btn) {
   var box = btn && btn.closest ? btn.closest(".ch-count") : null;
@@ -10844,11 +10901,17 @@ window._chCountTap = function (btn) {
   }
 };
 
-window._buildChanukahHtml = function (nightArg) {
+window._buildChanukahHtml = function (nightArg, dayArg) {
   var D = CHANUKAH_DATA;
   var n = nightArg || window._chanukahNight() || 1;
   var zot = n >= 9;
   var night = zot ? 8 : n;
+  // היום של חנוכה עכשיו (_chanukahDayNow) — הכותרת והמנורה לפיו, כמו בכל האתר; לילה שנבחר בלי יום — כאילו ביום
+  // שלפניו; מחוץ לחנוכה — -1 (כותרת כללית: "הערב מדליקים נר ראשון"). התוכן (שהחיינו וכו') — לפי הלילה הקרוב
+  var chDay = dayArg != null ? dayArg
+    : nightArg ? night - 1
+    : typeof window._chanukahDayNow === "function" && window._chanukahNight() ? window._chanukahDayNow() : -1;
+  var lit = zot ? 8 : chDay < 0 ? night : chDay;
   var nusach = (typeof CURRENT_NUSACH !== "undefined" && CURRENT_NUSACH) || "mizrahi";
   if (nusach !== "sfard" && nusach !== "ashkenaz") nusach = "mizrahi";
   var isEm = nusach === "mizrahi";
@@ -10869,7 +10932,7 @@ window._buildChanukahHtml = function (nightArg) {
 
   // מנורה — הנרות של הלילה דולקים (מימין לשמאל), השמש באמצע
   var men = '<span class="ch-men" aria-hidden="true">';
-  var cand = function (i) { return '<span class="ch-cn' + (i < night ? " lit" : "") + '"><i class="ch-fl"></i><b></b></span>'; };
+  var cand = function (i) { return '<span class="ch-cn' + (i < lit ? " lit" : "") + '"><i class="ch-fl"></i><b></b></span>'; };
   for (var i = 0; i < 4; i++) men += cand(i);
   men += '<span class="ch-cn ch-sh lit"><i class="ch-fl"></i><b></b></span>';
   for (i = 4; i < 8; i++) men += cand(i);
@@ -10878,10 +10941,12 @@ window._buildChanukahHtml = function (nightArg) {
   var dow = new Date().getDay();
   var out = [];
   out.push('<span class="ush-hero ch-hero">' +
-    '<span class="ush-hero-lbl">🕎 ' + (zot ? "היום השמיני של חנוכה" : "הערב מדליקים") + "</span>" +
-    '<span class="ush-hero-name">' + (zot ? "זאת חנוכה" : "נר " + CHANUKAH_ORD[night - 1]) + "</span>" +
+    '<span class="ush-hero-lbl">🕎 ' + (zot ? "היום השמיני של חנוכה" : chDay < 0 ? "הערב מדליקים" : chDay === night ? "הלילה מדליקים" : "היום") + "</span>" +
+    '<span class="ush-hero-name">' + (zot ? "זאת חנוכה" : chDay === 0 ? "ערב חנוכה" : "נר " + CHANUKAH_ORD[lit - 1]) + "</span>" +
     men +
-    '<span class="ush-hero-sub">' + (zot ? "שמונת הנרות הודלקו אמש" : (night === 1 ? "נר אחד" : night + " נרות") + " ועוד השמש") + " · נוסח " + label + "</span>" +
+    '<span class="ush-hero-sub">' + (zot ? "שמונת הנרות הודלקו אמש"
+      : chDay < 0 || chDay === night ? (night === 1 ? "נר אחד" : night + " נרות") + " ועוד השמש"
+      : "הערב מדליקים נר " + CHANUKAH_ORD[night - 1]) + " · נוסח " + label + "</span>" +
     "</span>");
   // הסדר המעוצב (seder-chanukah.pdf, 12/2026) — הורדה והדפסה
   out.push('<span class="ch-pdf">' +

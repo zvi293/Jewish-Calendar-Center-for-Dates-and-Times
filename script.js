@@ -10882,7 +10882,46 @@ window._chanukahDayNow = function () {
   return 0;
 };
 
-// מונה "יושב בסתר ז' פעמים" — כל סימון מחזיר לתחילת "ויהי נועם" (גלילה מיידית: בלי smooth במודאל נעול)
+// גלילה רכה של מיכל הגלילה הקרוב (rAF — לא scrollTo "smooth"/scrollIntoView, שגוללים גם את ה-body הנעול וקופאים
+// בנייד): הראש של el מגיע ל-off פיקסלים מראש המיכל; 500–850ms (0.4ms לפיקסל — איטי ונעים), ease-in-out; נגיעה
+// או גלגלת מבטלות. onlyIfAbove — רק כשהראש של el מעל הגלוי (קטע קצר שעדיין על המסך — בלי תזוזה). 12/2026
+window._jcGlideTo = function (el, off, onlyIfAbove) {
+  if (!el) return;
+  var c = el.parentElement;
+  while (c && c !== document.body) {
+    var oy = getComputedStyle(c).overflowY;
+    if ((oy === "auto" || oy === "scroll") && c.scrollHeight > c.clientHeight) break;
+    c = c.parentElement;
+  }
+  if (!c || c === document.body) c = document.scrollingElement || document.documentElement;
+  var isDoc = c === document.scrollingElement || c === document.documentElement;
+  var top0 = function () { return isDoc ? 0 : c.getBoundingClientRect().top; };
+  if (onlyIfAbove && el.getBoundingClientRect().top - top0() >= off) return;
+  try { if (window._autoScrollState && window._autoScrollState.rafId && window._stopAutoScroll) window._stopAutoScroll(); } catch (e) {}
+  var target = function () {
+    var v = c.scrollTop + el.getBoundingClientRect().top - top0() - off;
+    return Math.max(0, Math.min(v, c.scrollHeight - c.clientHeight));
+  };
+  var from = c.scrollTop, t0 = null, done = false;
+  var dur = Math.min(850, Math.max(500, Math.abs(target() - from) * 0.4));
+  var ease = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  var stop = function () { done = true; c.removeEventListener("touchstart", stop); c.removeEventListener("wheel", stop); };
+  c.addEventListener("touchstart", stop, { passive: true });
+  c.addEventListener("wheel", stop, { passive: true });
+  var step = function (ts) {
+    if (done) return;
+    if (t0 === null) t0 = ts;
+    var k = Math.min(1, (ts - t0) / dur);
+    c.scrollTop = from + (target() - from) * ease(k);
+    if (k < 1) requestAnimationFrame(step);
+    else stop();
+  };
+  requestAnimationFrame(step);
+  // רשת ביטחון: rAF שלא רץ (לשונית ברקע) — מגיעים ליעד בכל זאת
+  setTimeout(function () { if (!done && t0 === null) { stop(); c.scrollTop = target(); } }, dur + 400);
+};
+
+// מונה "יושב בסתר ז' פעמים" — כל סימון גולל בגלילה רכה לתחילת "ויהי נועם" (_jcGlideTo; עד 12/2026 — קפיצה מיידית)
 window._chCountTap = function (btn) {
   var box = btn && btn.closest ? btn.closest(".ch-count") : null;
   if (!box) return;
@@ -10894,11 +10933,7 @@ window._chCountTap = function (btn) {
   var st = box.querySelector(".ch-count-st");
   if (st) st.textContent = n >= 7 ? "✓ נאמר שבע פעמים" : n + " מתוך 7";
   btn.textContent = n >= 7 ? "↺ איפוס" : "✓ סיימתי קריאה";
-  if (n > 0 && n < 7) {
-    var c = document.getElementById("sn-reader-content");
-    var start = document.getElementById(box.getAttribute("data-start") || "ch-ps91-start");
-    if (c && start) c.scrollTop += start.getBoundingClientRect().top - c.getBoundingClientRect().top - 70;
-  }
+  if (n > 0 && n < 7) window._jcGlideTo(document.getElementById(box.getAttribute("data-start") || "ch-ps91-start"), 70);
 };
 
 window._buildChanukahHtml = function (nightArg, dayArg) {
@@ -15204,6 +15239,9 @@ window._levCount = function (btn) {
   btn.textContent = (n >= max ? "✓ " : "👆 ") + n + "/" + max;
   btn.setAttribute("aria-label", btn.getAttribute("aria-label").replace(/— \d+ מתוך/, "— " + n + " מתוך"));
   try { if (navigator.vibrate) navigator.vibrate(n >= max ? [12, 50, 12] : 8); } catch (e) {}
+  // עוד לא הגיע למספר — חזרה לתחילת הקטע לקריאה נוספת: התיבה של "בסימן טוב" / הפסוק של "לב טהור", בגלילה רכה
+  // ורק כשהתחלתו כבר מעל המסך (12/2026)
+  if (n > 0 && n < max && window._jcGlideTo) window._jcGlideTo(btn.closest(".levana-siman-tov-box") || btn.closest("p"), 70, true);
 };
 
 /* ── ברכת הלבנה: הדגשות מיוחדות ──

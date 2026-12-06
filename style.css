@@ -5253,7 +5253,26 @@ html.dark .lux-se-txt small { color: #94a3b8; }
 
 /* ── נרות חנוכה (window._buildChanukahHtml) — משתמש במחלקות ush-* ומוסיף: ── */
 .ch-hero { border-color: rgba(29, 78, 216, 0.2); background: linear-gradient(135deg, rgba(29, 78, 216, 0.06), rgba(232, 193, 90, 0.12)); }
-.ch-hero .ush-hero-name, .ush-h.ch-h { color: #1d4ed8; }
+.ch-hero .ush-hero-name { color: #1d4ed8; }
+/* סדר חנוכה בסגנון הדף המעוצב (seder-chanukah.pdf, 12/2026): כותרות זהב עם תווית הפרק, ברכות בבורדו,
+   ותיבת הורדה/הדפסה של הדף המעוצב */
+.ush-h.ch-h { color: #8a5a12; }
+.ush-h.ch-h::after { content: "✦ ✦ ✦"; display: block; font-size: 0.42em; letter-spacing: 0.35em; color: #c9993a; margin-top: 0.2em; }
+.ush-h.ch-h:has(.ch-h-sub)::after { content: none; }
+.ch-h-sub { display: flex; align-items: center; justify-content: center; gap: 0.6em; margin-top: 0.25em; font-size: 0.56em; font-weight: 800; color: #8f6516; }
+.ch-h-sub::before, .ch-h-sub::after { content: ""; flex: 0 0 2.6em; height: 1px; background: linear-gradient(270deg, rgba(201, 153, 58, 0), #c9993a); }
+.ch-h-sep { display: none; }
+.ch-h-sub::after { background: linear-gradient(90deg, rgba(201, 153, 58, 0), #c9993a); }
+.ush-p.ch-bracha { color: #7f1d1d; }
+.ush-p.ch-ana { margin-bottom: 0.3rem; }
+.ch-ana .ush-src { white-space: nowrap; }
+.ch-pdf { display: block; text-align: center; margin: 0.9rem 0 0.4rem; padding: 0.75rem 0.8rem 0.85rem; border-radius: 1rem; border: 1px solid rgba(201, 153, 58, 0.45); background: linear-gradient(135deg, #fffbeb, #fdf3d7); }
+.ch-pdf-t { display: block; font-size: 0.6em; font-weight: 800; color: #7a5310; line-height: 1.7; margin-bottom: 0.5rem; }
+.ch-pdf-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.ch-pdf-btn { display: inline-flex; align-items: center; gap: 0.3em; border: none; cursor: pointer; text-decoration: none; font-family: inherit; font-size: 15px; font-weight: 900; line-height: 1.3; padding: 0.55rem 1.1rem; border-radius: 0.8rem; color: #211603; background: linear-gradient(135deg, #e0b74f, #c9993a); box-shadow: 0 4px 12px rgba(224, 183, 79, 0.35); }
+.ch-pdf-btn:focus-visible { outline: 2px solid #7a5310; outline-offset: 2px; }
+.ch-ps67-fig { display: block; text-align: center; margin: 0.4rem 0 1.2rem; }
+.ch-ps67-img { display: inline-block; width: min(100%, 414px); height: auto; }
 .ch-men { position: relative; display: flex; direction: rtl; justify-content: center; align-items: flex-end; gap: 7px; height: 70px; margin: 0.35rem auto 0.25rem; padding-bottom: 8px; }
 .ch-cn { display: flex; flex-direction: column; align-items: center; width: 11px; }
 .ch-cn b { display: block; width: 10px; height: 28px; border-radius: 3px 3px 1px 1px; background: linear-gradient(#e2e8f0, #cbd5e1); }
@@ -5273,9 +5292,6 @@ html.dark .lux-se-txt small { color: #94a3b8; }
 .ch-count-st { font-size: 14px; font-weight: 800; color: #a1762a; }
 .ch-count-btn { border: none; cursor: pointer; font-size: 14px; font-weight: 900; padding: 0.5rem 1rem; border-radius: 0.8rem; color: #211603; background: linear-gradient(135deg, #e0b74f, #c9993a); box-shadow: 0 4px 12px rgba(224, 183, 79, 0.35); }
 /* ממורכזים כמו שאר הספר (10/2026) — התבליט ✦ בתחילת השורה ולא תלוי בצד */
-.ch-list { display: block; text-align: center; margin: 0 0 1rem; }
-.ch-li { display: block; margin: 0 0 0.55rem; font-size: 0.72em; line-height: 1.9; }
-.ch-li::before { content: "✦"; margin-inline-end: 0.35em; color: #c9993a; }
 .ch-det { display: block; margin: 0 0 0.6rem; border: 1px solid rgba(29, 78, 216, 0.18); border-radius: 0.8rem; background: rgba(29, 78, 216, 0.03); text-align: center; }
 .ch-det > summary { cursor: pointer; padding: 0.5rem 0.9rem; font-size: 0.72em; font-weight: 800; color: #1d4ed8; }
 .ch-det[open] > summary { border-bottom: 1px solid rgba(29, 78, 216, 0.12); margin-bottom: 0.5rem; }
@@ -5503,7 +5519,13 @@ html.dark .ush-seg-btn.on { background: linear-gradient(135deg, #16a34a, #15803d
 html.dark .ush-sec { color: #86efac; border-color: rgba(134, 239, 172, 0.3); background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(232, 193, 90, 0.08)); }
 html.dark .ush-sec-long { color: #f2d98a; border-color: rgba(242, 217, 138, 0.35); background: linear-gradient(135deg, rgba(201, 153, 58, 0.2), rgba(232, 193, 90, 0.06)); }
 html.dark .ush-h, html.dark .ush-hero-name { color: #86efac; }
-html.dark .ch-hero .ush-hero-name, html.dark .ush-h.ch-h, html.dark .ch-det > summary { color: #93c5fd; }
+html.dark .ch-hero .ush-hero-name, html.dark .ch-det > summary { color: #93c5fd; }
+html.dark .ush-h.ch-h { color: #f2d98a; }
+html.dark .ch-h-sub { color: #e0b74f; }
+html.dark .ush-p.ch-bracha { color: #fda4af; }
+html.dark .ch-pdf { background: rgba(232, 193, 90, 0.1); border-color: rgba(242, 217, 138, 0.35); }
+html.dark .ch-pdf-t { color: #f2d98a; }
+html.dark .ch-ps67-img { filter: invert(1) brightness(0.92); }
 html.dark .ush-note, html.dark .ush-hero-lbl, html.dark .ush-hero-sub, html.dark .ush-src, html.dark .ush-rep { color: #94a3b8; }
 html.dark .ush-tl-dot { background: #0f172a; }
 html.dark .ush-tl-n.now .ush-tl-nm { color: #86efac; }
@@ -8444,6 +8466,9 @@ input[type="search"]:focus, input[type="text"]:focus, #sn-sections-filter:focus 
   -webkit-backdrop-filter: blur(6px);
   animation: lux-erev-in 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
+#lux-season-strip.lux-season-chanuka { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.15s ease; }
+#lux-season-strip.lux-season-chanuka:active { transform: scale(0.98); }
+#lux-season-strip.lux-season-chanuka:focus-visible { outline: 2px solid #f2d98a; outline-offset: 3px; }
 .lux-season-lbl {
   color: #fdf3d0;
   font-weight: 800;

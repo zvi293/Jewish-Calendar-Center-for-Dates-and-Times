@@ -555,7 +555,7 @@
     // [id^='bih-h-'] — הלכות הבן איש חי מרונדרות כ-div ולא כפסקאות;
     // .daf-line — קטעי הדף היומי (span בתצוגת בלוק)
     // .lux-mblock — בלוק טקסט בלי פסקאות (חוק לישראל: div ו-<br> מגיליון ספריא)
-    var BLOCK_SEL = "p, .lux-sel-para, .shmikra-verse, li, .lux-mline, [id^='bih-h-'], .daf-line, .lux-mblock, .ush-p, .ush-note, .ch-li, .shk-r";
+    var BLOCK_SEL = "p, .lux-sel-para, .shmikra-verse, li, .lux-mline, [id^='bih-h-'], .daf-line, .lux-mblock, .ush-p, .ush-note, .shk-r";
     // בלוק "חופשי" (10/2026): ספרים מוטמעים רבים בנויים מ-div / span עם display:block בסגנון inline, בלי
     // פסקאות (סדר מוצ"ש, סגולות ותפילות, ציוני הצדיקים, הפרשת חלה...) — שם המרקר לא עבד בכלל. בלוק כזה =
     // div או span/small עם display:block שיש לו טקסט ישיר (לא רק עוטף). אותו תנאי בלחיצה ובשחזור (fb בסימון)
@@ -8731,6 +8731,20 @@
       }
       el.className = "lux-season-" + st.mood;
       el.innerHTML = stripHtml(st);
+      // החנוכייה בחנוכה — לחיצה פותחת את סדר הדלקת הנרות (openChanukahPage, 12/2026)
+      if (st.mood === "chanuka") {
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("aria-label", "חנוכה שמח · פתיחת סדר הדלקת נרות חנוכה");
+      } else {
+        ["role", "tabindex", "aria-label"].forEach(function (k) { el.removeAttribute(k); });
+      }
+      if (!el.__chanWired) {
+        el.__chanWired = true;
+        var open = function () { if (el.classList.contains("lux-season-chanuka") && typeof window.openChanukahPage === "function") window.openChanukahPage(); };
+        el.addEventListener("click", open);
+        el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      }
     }
     setTimeout(apply, 1200);
     setInterval(apply, 60000);

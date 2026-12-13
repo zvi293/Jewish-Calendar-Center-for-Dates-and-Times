@@ -8341,7 +8341,7 @@ function openCalendarDay(dateStr) {
 
   const nonParshaEvents = dayEvents.filter((e) => e.type !== "parashat");
   const eventsHtml = nonParshaEvents.length
-    ? `<ul style="display:flex;flex-direction:column;gap:0.6rem;margin:0;padding:0;list-style:none;">${nonParshaEvents.map((eventItem) => `<li style="padding:0.8rem 0.9rem;border:1px solid rgba(59,130,246,0.14);border-radius:0.9rem;background:rgba(255,255,255,0.78);"><strong style="display:block;color:#0f172a;">${eventItem.name}</strong><span style="display:block;color:#475569;font-size:0.86rem;margin-top:0.25rem;">${eventItem.titleStr || eventItem.heb || ""}</span></li>`).join("")}</ul>`
+    ? `<ul style="display:flex;flex-direction:column;gap:0.6rem;margin:0;padding:0;list-style:none;">${nonParshaEvents.map((eventItem) => `<li style="padding:0.8rem 0.9rem;border:1px solid rgba(59,130,246,0.14);border-radius:0.9rem;background:rgba(255,255,255,0.78);"><strong style="display:block;color:#0f172a;">${eventItem.name}</strong>${eventItem.heb && eventItem.heb !== eventItem.name && !/^חנוכה:/.test(eventItem.heb) ? `<span style="display:block;color:#475569;font-size:0.86rem;margin-top:0.25rem;">${eventItem.heb}</span>` : ""}</li>`).join("")}</ul>`
     : `<p class="day-noev" style="margin:0;color:#617187;">אין אירועים מובנים ביום זה.</p>`;
 
   const modal = document.createElement("div");

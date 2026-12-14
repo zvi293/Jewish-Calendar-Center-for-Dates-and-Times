@@ -650,7 +650,7 @@ function _syncModalOpenClass() {
 // חלון פתוח וגזלה זמן ציור מאנימציות וגלילה בתוך החלון
 const _BG_ANIM_ROOTS =
   "#hero-section, #main-content, body > section, body > footer, " +
-  "#lux-bottom-nav, #lux-shabbat-scene, #pwa-install-banner, body > [role=\"toolbar\"]";
+  "#lux-bottom-nav, #lux-shabbat-scene, body > [role=\"toolbar\"]";
 let _bgPausedAnims = null;
 function _pauseBgAnimations(on) {
   if (!document.getAnimations) return;
@@ -28991,85 +28991,77 @@ document.addEventListener("keydown", (e) => {
 // ✦  IMPROVED EMPTY STATE in render()
 // ═══════════════════════════════════════════════════════
 // ═══════════════════════════════════════════════════════
-// ✦  PWA INSTALL PROMPT
+// ✦  האפליקציה בחנויות — פופאפ בכל כניסה לאתר (בקשת המשתמש 14/12/2026)
 // ═══════════════════════════════════════════════════════
-(function initPWAInstall() {
-  // Don't show if already running as installed PWA
-  if (window.matchMedia("(display-mode: standalone)").matches) return;
-  // Don't show if dismissed recently (within 7 days)
-  const dismissed = parseInt(
-    localStorage.getItem("pwa_install_dismissed") || "0",
-  );
-  if (dismissed && Date.now() - dismissed < 7 * 86400000) return;
+// במקום הצעת ההתקנה של ה-PWA (שהייתה לפני שהאפליקציה עלתה ל-Google Play ול-App Store).
+// פעם אחת בכל ביקור (sessionStorage — רענון באותה לשונית לא מקפיץ שוב). מחכה שלא יהיה
+// חלון אחר פתוח (קישור עמוק שפתח ספר/תפילה). ה-id נגמר ב-"-modal" ומוסתר במחלקה hidden —
+// כך _isAnyOverlayOpen/_syncModalOpenClass רואים אותו ומשהים את אנימציות הרקע.
+(function initStorePopup() {
+  // כרום לא יציע יותר להתקין את האתר כ-PWA (שורת ההתקנה האוטומטית) — יש אפליקציה בחנויות
+  window.addEventListener("beforeinstallprompt", (e) => e.preventDefault());
+  try { localStorage.removeItem("pwa_install_dismissed"); } catch (e) {}
+  const modal = document.getElementById("store-modal");
+  if (!modal) return;
+  // בתוך אפליקציית האנדרואיד הישנה (TWA, שנפתחת עם referrer של android-app://) — לא
+  if (/^android-app:/.test(document.referrer || "")) return;
+  const KEY = "jc_store_popup_seen";
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
 
-  let deferredPrompt = null;
-  const banner = document.getElementById("pwa-install-banner");
-  const installBtn = document.getElementById("pwa-install-btn");
-  const dismissBtn = document.getElementById("pwa-install-dismiss");
+  // באנדרואיד — התג של Google Play ראשון (שני התגים תמיד מוצגים)
+  if (/Android/.test(navigator.userAgent || "")) {
+    const badges = modal.querySelector(".store-modal-badges");
+    const play = modal.querySelector('[data-store="android"]');
+    if (badges && play) badges.insertBefore(play, badges.firstChild);
+  }
 
-  const showBanner = () => {
-    if (!banner || !deferredPrompt) return;
-    banner.style.display = "block";
-    requestAnimationFrame(() => {
-      banner.style.opacity = "1";
-      banner.style.transform = "translateX(-50%) translateY(0)";
-    });
+  let lastFocus = null;
+  const onKey = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
   };
-
-  const hideBanner = () => {
-    if (!banner) return;
-    banner.style.opacity = "0";
-    banner.style.transform = "translateX(-50%) translateY(20px)";
-    setTimeout(() => {
-      banner.style.display = "none";
-    }, 400);
-  };
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    // Show after 4s so it doesn't interrupt initial load
-    setTimeout(showBanner, 4000);
+  function close() {
+    if (modal.classList.contains("hidden") || modal.classList.contains("is-closing")) return;
+    modal.classList.remove("is-open");
+    modal.classList.add("is-closing");
+    document.removeEventListener("keydown", onKey, true);
+    const done = () => {
+      modal.classList.remove("is-closing");
+      modal.classList.add("hidden");
+      if (typeof _syncModalOpenClass === "function") _syncModalOpenClass();
+      try { if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); } catch (e) {}
+    };
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) done(); else setTimeout(done, 280);
+  }
+  function open() {
+    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    lastFocus = document.activeElement;
+    modal.classList.remove("hidden");
+    if (typeof _syncModalOpenClass === "function") _syncModalOpenClass();
+    // פריים אחד במצב ההתחלה ואז המעבר — אחרת הדפדפן מדלג על האנימציה
+    requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add("is-open")));
+    document.addEventListener("keydown", onKey, true);
+    const first = modal.querySelector(".store-modal-badge");
+    setTimeout(() => { try { first && first.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  modal.addEventListener("click", (e) => {
+    // לחיצה על הרקע הכהה (מחוץ לכרטיס), על ה-X או על "אולי אחר כך"
+    if (e.target === modal || e.target.closest("[data-store-close]")) close();
+    // לחיצה על תג — החנות נפתחת בלשונית חדשה, והפופאפ נסגר מאחוריה
+    else if (e.target.closest(".store-modal-badge")) setTimeout(close, 150);
   });
 
-  installBtn &&
-    installBtn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      hideBanner();
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        showToast("🎉 האפליקציה הותקנה בהצלחה!", "success", 4000);
-      }
-      deferredPrompt = null;
-    });
-
-  dismissBtn &&
-    dismissBtn.addEventListener("click", () => {
-      hideBanner();
-      localStorage.setItem("pwa_install_dismissed", String(Date.now()));
-    });
-
-  // iOS Safari — show a manual guide since beforeinstallprompt not supported
-  const isIOS =
-    /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
-  const isInStandalone = window.navigator.standalone === true;
-  if (isIOS && !isInStandalone && !dismissed) {
-    // Wait until page is interacted with
-    const handler = () => {
-      document.removeEventListener("touchend", handler);
-      setTimeout(
-        () =>
-          showToast(
-            'להוסיף למסך הבית: לחץ "שתף" ← "הוסף למסך הבית"',
-            "info",
-            6000,
-          ),
-        5000,
-      );
-    };
-    document.addEventListener("touchend", handler, { once: true });
-  }
+  // מחכים קצת אחרי הטעינה, ושלא יהיה חלון אחר פתוח (עד שתי דקות)
+  const t0 = Date.now();
+  const tryOpen = () => {
+    if (document.hidden) { document.addEventListener("visibilitychange", tryOpen, { once: true }); return; }
+    const busy =
+      (typeof _isAnyOverlayOpen === "function" && _isAnyOverlayOpen()) ||
+      !!document.getElementById("lux-splash");
+    if (busy) { if (Date.now() - t0 < 120000) setTimeout(tryOpen, 1500); return; }
+    open();
+  };
+  setTimeout(tryOpen, 1800);
 })();
 
 // ═══════════════════════════════════════════════════════

@@ -531,7 +531,7 @@
          הכותרת "קפצה" באמצע מסך הפתיחה בטלפון. -->
     <link rel="preload" href="/fonts/frank-ruhl-libre-hebrew.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/fonts.css?v=1" />
-    <link rel="stylesheet" href="style.css?v=164" />
+    <link rel="stylesheet" href="style.css?v=165" />
     <!-- בלי ציור ראשון של "חצי הירו": הסקריפט של באנר היום (לפני ה-h1) גורם למפרסר לפנות
          את התור, ו-Chrome צייר את ההירו חלקי — ואז קו הגל שבתחתיתו קפץ למטה (CLS). כאן
          הציור הראשון מחכה עד שכל ההירו נפרסר (עד #main-content — מילישניות בודדות).
@@ -548,8 +548,8 @@
     <!-- הקוד הראשי יורד מוקדם (preload) אך מוזרק ומתבצע רק אחרי הציור הראשון —
          ראו הטוען בסוף ה-body. ה-?v= כאן חייב להיות זהה לזה שבטוען וב-sw.js.
          fetchpriority=low: שלא יתחרו ברוחב-הפס עם ה-CSS החוסם (FCP) — כמו defer. -->
-    <link rel="preload" href="script.js?v=174" as="script" fetchpriority="low" />
-    <link rel="preload" href="lux.js?v=126" as="script" fetchpriority="low" />
+    <link rel="preload" href="script.js?v=175" as="script" fetchpriority="low" />
+    <link rel="preload" href="lux.js?v=127" as="script" fetchpriority="low" />
 
   </head>
   <body
@@ -1938,21 +1938,23 @@
       </div>
     </footer>
 
-    <!-- PWA Install Banner -->
-    <div
-      id="pwa-install-banner"
-      role="status"
-      aria-live="polite"
-      style="display:none;position:fixed;bottom:5.5rem;left:50%;transform:translateX(-50%) translateY(20px);z-index:45;opacity:0;transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);max-width:min(420px,90vw);width:100%;"
-    >
-      <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb,#4f46e5);border-radius:1.5rem;padding:1rem 1.25rem;display:flex;align-items:center;gap:0.875rem;box-shadow:0 8px 40px rgba(37,99,235,0.45);border:1px solid rgba(255,255,255,0.15);">
-        <div style="width:44px;height:44px;background:rgba(255,255,255,0.15);border-radius:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.4rem;">🗓️</div>
-        <div style="flex:1;min-width:0;">
-          <p style="color:#fff;font-weight:800;font-size:0.9rem;margin:0 0 2px;line-height:1.3;">הוסף את הלוח למסך הבית</p>
-          <p style="color:rgba(255,255,255,0.75);font-size:0.75rem;margin:0;">גישה מהירה + התראות טובות יותר</p>
+    <!-- האפליקציה בחנויות — פופאפ שקופץ בכל כניסה לאתר (פעם בביקור; script.js initStorePopup).
+         במקום הצעת ההתקנה של ה-PWA. התגים הרשמיים של אפל וגוגל, כל אחד לדף החנות שלו -->
+    <div id="store-modal" class="store-modal hidden" role="dialog" aria-modal="true" aria-labelledby="store-modal-title" aria-describedby="store-modal-sub">
+      <div class="store-modal-card">
+        <button type="button" class="store-modal-x" data-store-close aria-label="סגור">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="store-modal-glow" aria-hidden="true"></div>
+        <img class="store-modal-icon" src="icon-192.png" alt="" width="92" height="92" decoding="async" />
+        <span class="store-modal-kicker">חדש · חינם</span>
+        <h2 id="store-modal-title" class="store-modal-title">הלוח היהודי<br /><span>עכשיו גם באפליקציה</span></h2>
+        <p id="store-modal-sub" class="store-modal-sub">לאייפון ולאנדרואיד. כל הזמנים, התפילות והספרים — מותאם במיוחד לטלפון.</p>
+        <div class="store-modal-badges">
+          <a class="store-modal-badge" data-store="ios" href="https://apps.apple.com/il/app/id6846833867" target="_blank" rel="noopener"><img src="badges/app-store-he.svg" alt="להורדה מ-App Store" width="122" height="42" decoding="async" fetchpriority="low" /></a>
+          <a class="store-modal-badge" data-store="android" href="https://play.google.com/store/apps/details?id=il.co.jewishcalendar.twa" target="_blank" rel="noopener"><img src="badges/google-play-he.webp" alt="זמין ב-Google Play" width="564" height="168" decoding="async" fetchpriority="low" /></a>
         </div>
-        <button id="pwa-install-btn" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);color:#fff;font-weight:800;font-size:0.78rem;padding:0.45rem 0.85rem;border-radius:0.75rem;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background 0.2s;" onmouseenter="this.style.background='rgba(255,255,255,0.3)'" onmouseleave="this.style.background='rgba(255,255,255,0.2)'">התקן</button>
-        <button id="pwa-install-dismiss" aria-label="סגור" style="background:none;border:none;color:rgba(255,255,255,0.6);font-size:1.2rem;cursor:pointer;padding:0.2rem;line-height:1;flex-shrink:0;transition:color 0.2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='rgba(255,255,255,0.6)'">✕</button>
+        <button type="button" class="store-modal-later" data-store-close>אולי אחר כך</button>
       </div>
     </div>
 
@@ -2767,8 +2769,8 @@
           // כבר מצוירים מתחת למסך הפתיחה ואנימציית הכניסה מתוזמנת לדהייתו. בהיר/כהה לא טוענים אותו.
           // אותו ?v= כמו ב-_luxSkyEnsure (script.js) וב-sw.js.
           if (document.documentElement.classList.contains("lux-sky")) addScript("sky.js?v=12", { id: "lux-sky-js" });
-          addScript("script.js?v=174");
-          addScript("lux.js?v=126");
+          addScript("script.js?v=175");
+          addScript("lux.js?v=127");
         }
         function afterFirstPaint() {
           // rAF אחד (רץ ממש לפני ציור הפריים הראשון) ואז setTimeout(0) — משימה

@@ -8885,7 +8885,7 @@
       "[role=button], [role=tab], [role=link], [role=switch], [role=checkbox], [role=menuitem], [role=option], label[for]";
     var SEL = NATIVE + ", [tabindex]";
     var DIRS = { ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r" };
-    var SKIP_IDS = { "lux-topbar": 1, "lux-bottom-nav": 1, "toast-container": 1, "lux-sky": 1, "pwa-install-banner": 1,
+    var SKIP_IDS = { "lux-topbar": 1, "lux-bottom-nav": 1, "toast-container": 1, "lux-sky": 1,
       "fab-top": 1, "scroll-top-btn": 1, "lux-ptr": 1, "lux-splash": 1 };
     var lastIn = typeof WeakMap === "function" ? new WeakMap() : null, lastRoot = null;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

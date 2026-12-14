@@ -2259,15 +2259,6 @@ body:has(#compass-modal:not(.hidden)) > .lux-ux { display: none !important; }
   box-shadow: 0 4px 20px rgba(12, 21, 48, 0.55), 0 0 14px rgba(232, 193, 90, 0.12) !important;
 }
 
-/* ── באנר התקנת אפליקציה ── */
-#pwa-install-banner > div {
-  background:
-    radial-gradient(ellipse 130% 70% at 50% -10%, rgba(232, 193, 90, 0.12) 0%, transparent 55%),
-    linear-gradient(150deg, #14275e 0%, #0c1530 100%) !important;
-  border: 1px solid rgba(232, 193, 90, 0.35) !important;
-  box-shadow: 0 12px 44px rgba(5, 11, 26, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-}
-
 /* ═══════════════════════════════════════════════════════════════════
    LUX EXPERIENCE LAYER — פתיח, ניווט תחתון, שמיים חיים, מצבי קריאה
    ═══════════════════════════════════════════════════════════════════ */
@@ -2649,7 +2640,6 @@ body > .lux-ne-slot {
   }
   /* פינוי מקום לניווט */
   #toast-container { bottom: 6.2rem; }
-  #pwa-install-banner { bottom: 6.4rem !important; }
 }
 
 /* ── רקע ההירו לפי שעת היום ── */
@@ -8398,12 +8388,6 @@ input[type="search"]:focus, input[type="text"]:focus, #sn-sections-filter:focus 
   }
 }
 
-/* ── באנר התקנת PWA — נגיעת זהב בקצה ── */
-#pwa-install-banner > div {
-  border: 1px solid rgba(242, 217, 138, 0.35) !important;
-  box-shadow: 0 8px 40px rgba(37, 99, 235, 0.45), 0 0 22px rgba(232, 193, 90, 0.14) !important;
-}
-
 /* ── תנועה מופחתת ── */
 @media (prefers-reduced-motion: reduce) {
   #cal-days-grid [data-date], #hil-cal-grid button,
@@ -9237,10 +9221,8 @@ html.dark .mincha-main-title big b { color: #93c5fd; }
 
 /* בטיחות-שוליים (home indicator) לאלמנטים הצפים בתחתית */
 #toast-container { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
-#pwa-install-banner { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important; }
 @media (max-width: 768px) {
   #toast-container { bottom: calc(6.2rem + env(safe-area-inset-bottom, 0px)); }
-  #pwa-install-banner { bottom: calc(6.4rem + env(safe-area-inset-bottom, 0px)) !important; }
 }
 
 /* iOS: שדות טקסט קטנים מ-16px גורמים לזום אוטומטי בפוקוס בתוך מודאלים קבועים */
@@ -11103,14 +11085,6 @@ html.lux-ew-380 .lux-ach-grid { grid-template-columns: repeat(2, 1fr); }
 html.lux-ew-400 .rf-btn { width: 34px; height: 34px; font-size: 1.05rem; }
 
 
-/* באנר "הוסף את הלוח למסך הבית" (רק בכרום, לפני התקנה) — במסך צר הוא היה מגדל של 145px
-   באמצע המסך (הכותרת נשברה מילה-מילה ליד האייקון והכפתורים). בלי האייקון ובמרווחים קטנים */
-html.lux-ew-380 #pwa-install-banner { max-width: calc(100vw - 1.5rem) !important; }
-html.lux-ew-380 #pwa-install-banner > div { padding: 0.65rem 0.8rem !important; gap: 0.55rem !important; border-radius: 1.1rem !important; }
-html.lux-ew-380 #pwa-install-banner > div > div:first-child { display: none !important; }
-html.lux-ew-380 #pwa-install-banner > div > div p:first-child { font-size: 0.85rem !important; }
-html.lux-ew-380 #pwa-install-banner > div > div p + p { font-size: 0.7rem !important; }
-
 /* ניווט בחיצי המקלדת (lux.js keypadNav — טלפוני מקלדת כמו Qin F22 Pro, גם בלי מסך מגע):
    מסגרת זהב עם טבעת כהה פנימית סביב הכפתור הנבחר — בפנים (offset שלילי + inset), כך שלעולם
    לא נחתכת ע"י הורה עם overflow:hidden ונראית על כל רקע (גם על כפתור זהב). רק במצב מקשים;
@@ -11246,3 +11220,118 @@ html.dark .lux-sheet { color: #1e293b; }
 html.dark :is(#lux-plan-wizard, #lux-plan-pace, #lux-pw-pick) .lux-sheet { color: #e2e8f0; }
 html.dark :is(#lux-plan-wizard, #lux-plan-pace, #lux-pw-pick) .lux-sheet-cancel { color: #94a3b8; }
 html.dark :is(#lux-plan-wizard, #lux-plan-pace, #lux-pw-pick) :is(.lux-dt-big, .lux-dt-out b) { color: #f2d98a; }
+
+/* ── האפליקציה בחנויות — פופאפ בכל כניסה לאתר (initStorePopup ב-script.js, 12/2026) ──
+   כרטיס כהה עם נגיעות זהב בכל הערכות. מובייל: גיליון שעולה מלמטה; מחשב: כרטיס במרכז.
+   הסגירה: X, "אולי אחר כך", לחיצה על הרקע, Escape */
+.store-modal {
+  position: fixed; inset: 0; z-index: 12500;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(3, 7, 18, 0);
+  transition: background-color 0.32s ease, backdrop-filter 0.32s ease, -webkit-backdrop-filter 0.32s ease;
+  touch-action: none; overscroll-behavior: contain;
+}
+.store-modal.hidden { display: none; }
+.store-modal.is-open {
+  background: rgba(3, 7, 18, 0.72);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.store-modal-card {
+  position: relative; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  width: 100%; max-width: 26rem;
+  max-height: 100vh; max-height: 100dvh;
+  padding: 2.2rem 1.5rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  background:
+    radial-gradient(ellipse 120% 55% at 50% 0%, rgba(232, 193, 90, 0.16) 0%, transparent 62%),
+    linear-gradient(165deg, #172b63 0%, #0c1530 52%, #070d20 100%);
+  border: 1px solid rgba(232, 193, 90, 0.38); border-bottom: none;
+  border-radius: 1.75rem 1.75rem 0 0;
+  box-shadow: 0 -14px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  color: #fff;
+  transform: translateY(105%);
+  transition: transform 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+  touch-action: manipulation;
+}
+.store-modal.is-open .store-modal-card { transform: none; }
+.store-modal-glow {
+  position: absolute; top: -110px; left: 50%; width: 300px; height: 300px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(242, 217, 138, 0.26) 0%, transparent 62%);
+  pointer-events: none;
+}
+.store-modal-x {
+  position: absolute; top: 0.85rem; left: 0.85rem; z-index: 1;
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.75);
+  transition: background-color 0.2s, color 0.2s;
+}
+.store-modal-x:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.store-modal-icon {
+  position: relative; display: block;
+  width: 92px; height: 92px; border-radius: 24px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(242, 217, 138, 0.4), 0 0 38px rgba(232, 193, 90, 0.28);
+}
+.store-modal-kicker {
+  position: relative; margin-top: 1.05rem;
+  padding: 0.22rem 0.8rem; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em;
+  color: #0c1530; background: linear-gradient(135deg, #fdf3d0, #e0b74f);
+  box-shadow: 0 4px 14px rgba(232, 193, 90, 0.3);
+}
+.store-modal-title {
+  position: relative; margin: 0.7rem 0 0;
+  font-family: var(--lux-serif, "Frank Ruhl Libre", serif); font-weight: 900;
+  font-size: 1.7rem; line-height: 1.22; color: #fff;
+}
+.store-modal-title span {
+  background: linear-gradient(135deg, #fdf3d0 0%, #f2d98a 45%, #c9993a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.store-modal-sub {
+  position: relative; margin: 0.6rem 0 0; max-width: 21rem;
+  font-size: 0.95rem; line-height: 1.6; color: rgba(226, 232, 255, 0.78);
+}
+.store-modal-badges {
+  position: relative; margin-top: 1.4rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
+}
+.store-modal-badge {
+  display: inline-flex; border-radius: 10px;
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+.store-modal-badge:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5); }
+.store-modal-badge:focus-visible { outline: 2px solid #f2d98a; outline-offset: 3px; }
+.store-modal-badge img { display: block; height: 54px; width: auto; }
+.store-modal-later {
+  position: relative; margin-top: 0.85rem; padding: 0.55rem 1.2rem;
+  background: none; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 0.9rem; font-weight: 700;
+  color: rgba(226, 232, 255, 0.6);
+  transition: color 0.2s;
+}
+.store-modal-later:hover { color: #fff; }
+.store-modal-later:focus-visible, .store-modal-x:focus-visible { outline: 2px solid #f2d98a; outline-offset: 2px; }
+@media (min-width: 640px) {
+  .store-modal { align-items: center; padding: 1.5rem; }
+  .store-modal-card {
+    border-bottom: 1px solid rgba(232, 193, 90, 0.38); border-radius: 1.75rem;
+    padding-bottom: 1.4rem;
+    max-height: calc(100vh - 3rem); max-height: calc(100dvh - 3rem);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 40px rgba(232, 193, 90, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    opacity: 0; transform: translateY(24px) scale(0.96);
+    transition: transform 0.4s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.25s ease;
+  }
+  .store-modal.is-open .store-modal-card { opacity: 1; transform: none; }
+}
+@media (max-height: 560px) {
+  .store-modal-card { padding-top: 1.4rem; }
+  .store-modal-icon { width: 64px; height: 64px; border-radius: 17px; }
+  .store-modal-badges { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .store-modal-badge img { height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .store-modal, .store-modal-card { transition: none !important; }
+}

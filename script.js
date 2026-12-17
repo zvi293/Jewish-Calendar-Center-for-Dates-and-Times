@@ -29051,7 +29051,7 @@ document.addEventListener("keydown", (e) => {
     else if (e.target.closest(".store-modal-badge")) setTimeout(close, 150);
   });
 
-  // מחכים קצת אחרי הטעינה, ושלא יהיה חלון אחר פתוח (עד שתי דקות)
+  // 6 שניות אחרי הטעינה (בקשת המשתמש 17/12/2026), ושלא יהיה חלון אחר פתוח (עד שתי דקות)
   const t0 = Date.now();
   const tryOpen = () => {
     if (document.hidden) { document.addEventListener("visibilitychange", tryOpen, { once: true }); return; }
@@ -29061,7 +29061,7 @@ document.addEventListener("keydown", (e) => {
     if (busy) { if (Date.now() - t0 < 120000) setTimeout(tryOpen, 1500); return; }
     open();
   };
-  setTimeout(tryOpen, 1800);
+  setTimeout(tryOpen, 6000);
 })();
 
 // ═══════════════════════════════════════════════════════

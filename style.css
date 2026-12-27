@@ -11335,3 +11335,15 @@ html.dark :is(#lux-plan-wizard, #lux-plan-pace, #lux-pw-pick) :is(.lux-dt-big, .
 @media (prefers-reduced-motion: reduce) {
   .store-modal, .store-modal-card { transition: none !important; }
 }
+
+/* תגי החנויות בתוך התשובה "איך מתקינים את הלוח כאפליקציה?" (index.html, 12/2026) —
+   אותם תגים רשמיים כמו בפופאפ, בגודל קטן ובקו הטקסט */
+.store-badges {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0.6rem; margin-top: 0.85rem;
+}
+.store-badge { display: inline-flex; border-radius: 8px; transition: transform 0.15s; }
+.store-badge:hover { transform: translateY(-2px); }
+.store-badge:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.store-badge img { display: block; height: 42px; width: auto; }
+@media (prefers-reduced-motion: reduce) { .store-badge { transition: none; } }

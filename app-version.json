@@ -1,4 +1,4 @@
 {
-  "android": { "versionCode": 114, "versionName": "2.0.14", "notes": [] },
+  "android": { "versionCode": 115, "versionName": "2.0.15", "notes": [] },
   "ios": { "build": 2, "versionName": "2.0.13", "notes": [] }
 }
